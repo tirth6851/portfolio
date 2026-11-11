@@ -107,28 +107,6 @@ export const architectures: ArchGraph[] = [
     ],
   },
   {
-    id: 'blackbox-council',
-    project: 'Blackbox Council',
-    summary: 'A council of model passes proposes; deterministic policy rules decide; a human approves the exact action.',
-    nodes: [
-      { id: 'web', label: 'Next.js UI', kind: 'client', detail: 'Task form and report view. A same-origin proxy attaches the operator credential only after a signed session cookie and origin check.', position: [-4.6, 0.5, 0] },
-      { id: 'api', label: 'FastAPI', kind: 'api', detail: 'Evaluation routes: create, fetch a run (polled for live runs), report, approve, execute, and rollback, plus health. Approve, execute, and rollback require an operator credential.', position: [-2.4, -0.6, 0.2] },
-      { id: 'council', label: 'Council', kind: 'service', detail: 'Four passes (planner, red team, privacy, arbiter) plus five controlled prompt-perturbation tests.', position: [-0.2, 0.9, 0.4] },
-      { id: 'provider', label: 'Model provider', kind: 'external', detail: 'Budgeted client with per-run and daily call caps, retries, and typed failures. Mock mode uses a scripted provider; the live Nebius path is implemented but unverified.', position: [-0.4, -1.9, -0.6] },
-      { id: 'policy', label: 'Policy engine', kind: 'security', detail: 'Pure deterministic rules for shell payloads, file deletion, scope, secrets, network, authorization, legal holds, and untrusted text. Model output never sets the outcome.', position: [2.3, -0.4, 0.2] },
-      { id: 'gate', label: 'Human approval', kind: 'security', detail: 'Approval is bound to a hash of the exact action, followed by a simulated archive execution and rollback.', position: [4.5, 0.9, 0] },
-      { id: 'db', label: 'SQLite', kind: 'store', detail: 'Run history stored through SQLAlchemy.', position: [4.5, -1.6, -0.4] },
-    ],
-    edges: [
-      { from: 'web', to: 'api' },
-      { from: 'api', to: 'council', label: 'evaluate' },
-      { from: 'council', to: 'provider', label: 'prompts' },
-      { from: 'council', to: 'policy', label: 'candidates' },
-      { from: 'policy', to: 'gate', label: 'decision' },
-      { from: 'gate', to: 'db', label: 'record' },
-    ],
-  },
-  {
     id: 'watchnextai',
     project: 'WatchNextAI',
     summary: 'Auth talks to Supabase directly; the Flask API fans requests out to TMDB, Jikan, and Groq.',

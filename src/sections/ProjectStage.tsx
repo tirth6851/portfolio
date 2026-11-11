@@ -134,6 +134,32 @@ export function ProjectStage() {
     openTimer.current = window.setTimeout(() => setOpen({ graphId, nodeId }), reducedMotion ? 0 : 650)
   }
 
+  // Overview "See how it works" buttons: custom event, or #stage=<graph id> on load/hashchange.
+  const selectRef = useRef<(id: string) => void>(() => {})
+  useEffect(() => {
+    selectRef.current = (id: string) => {
+      const i = architectures.findIndex((g) => g.id === id)
+      if (i < 0) return
+      goTo(i)
+      document.getElementById('stage')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })
+      window.setTimeout(() => document.getElementById(`stage-tab-${id}`)?.focus({ preventScroll: true }), reducedMotion ? 0 : 500)
+    }
+  })
+  useEffect(() => {
+    const fromHash = () => {
+      const m = /^#stage=([\w-]+)$/.exec(window.location.hash)
+      if (m) selectRef.current(m[1])
+    }
+    const onSelect = (e: Event) => selectRef.current((e as CustomEvent<string>).detail)
+    fromHash()
+    window.addEventListener('hashchange', fromHash)
+    window.addEventListener('stage:select', onSelect)
+    return () => {
+      window.removeEventListener('hashchange', fromHash)
+      window.removeEventListener('stage:select', onSelect)
+    }
+  }, [])
+
   useEffect(() => {
     const onPop = () => {
       const marker = (history.state as { stageOpen?: number } | null)?.stageOpen
@@ -188,7 +214,7 @@ export function ProjectStage() {
   )
 
   return (
-    <section id="projects" className="relative bg-bg">
+    <section id="stage" aria-label="Project systems" className="relative scroll-mt-14 bg-bg">
       <span id="systems" aria-hidden="true" className="block scroll-mt-14" />
       <span id="work" aria-hidden="true" className="block scroll-mt-14" />
 

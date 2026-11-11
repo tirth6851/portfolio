@@ -3,7 +3,7 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { CursorGlow } from '@/components/CursorGlow'
 import { Hero } from '@/sections/Hero'
 import { ProjectStage } from '@/sections/ProjectStage'
-import { AlsoBuilt } from '@/sections/AlsoBuilt'
+import { ProjectOverview } from '@/sections/ProjectOverview'
 import { About } from '@/sections/About'
 import { Experience } from '@/sections/Experience'
 import { Stack } from '@/sections/Stack'
@@ -20,8 +20,8 @@ export default function App() {
       <SiteHeader />
       <main id="main">
         <Hero />
+        <ProjectOverview />
         <ProjectStage />
-        <AlsoBuilt />
         <About />
         <Experience />
         <Stack />

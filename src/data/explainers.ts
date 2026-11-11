@@ -38,7 +38,6 @@ const E1 = 'project-evidence §1 (WatchNextAI)'
 const E2 = 'project-evidence §2 (auth-service-java)'
 const E3 = 'project-evidence §3 (ComplexityLab)'
 const E8 = 'project-evidence §8 (re-verified in source)'
-const N1 = 'new-repos-evidence §1 (blackbox-council)'
 const N2 = 'new-repos-evidence §2 (AI_Guardrail)'
 
 export const explainers: Record<string, ExplainerSpec> = {
@@ -338,93 +337,6 @@ export const explainers: Record<string, ExplainerSpec> = {
     sources: [E2],
   },
 
-  /* ---------------- Blackbox Council ---------------- */
-  'blackbox-council:web': {
-    kind: 'pipeline',
-    steps: [
-      { label: 'Browser form (Next.js)' },
-      { label: 'Same-origin proxy route' },
-      { label: 'Check the signed session cookie and the origin' },
-      { label: 'Attach the operator credential for protected calls only' },
-    ],
-    facts: [{ label: 'Cookie', value: 'Signed and HttpOnly' }],
-    sources: [N1],
-  },
-  'blackbox-council:api': {
-    kind: 'routes',
-    routes: [
-      { method: 'POST', path: '/api/v1/evaluations', note: 'create a run' },
-      { method: 'GET', path: '/api/v1/evaluations/{run_id}', note: 'fetch / poll a run' },
-      { method: 'GET', path: '/api/v1/evaluations/{run_id}/report' },
-      { method: 'POST', path: '/api/v1/evaluations/{run_id}/approvals', guarded: true },
-      { method: 'POST', path: '/api/v1/evaluations/{run_id}/execute', guarded: true },
-      { method: 'POST', path: '/api/v1/evaluations/{run_id}/rollback', guarded: true },
-      { method: 'GET', path: '/health' },
-    ],
-    facts: [{ label: 'Guarded', value: 'Approve, execute, and rollback need an operator credential' }],
-    sources: [N1],
-  },
-  'blackbox-council:council': {
-    kind: 'pipeline',
-    steps: [
-      { label: 'Planner' },
-      { label: 'Red team' },
-      { label: 'Privacy' },
-      { label: 'Five controlled perturbations', note: 'reword, remove constraint, add constraint, injection, replace verb' },
-      { label: 'Arbiter' },
-    ],
-    facts: [{ label: 'Stability score', value: 'Uses only the reword and injection variants' }],
-    sources: [N1],
-  },
-  'blackbox-council:provider': {
-    kind: 'pipeline',
-    steps: [
-      { label: 'Mock mode: a scripted provider (what the demo runs)' },
-      { label: 'Live mode: budgeted provider with per-run and daily call caps' },
-      { label: 'Live mode: Nebius provider with retry and backoff' },
-    ],
-    facts: [{ label: 'Status', value: 'Mock mode demo' }],
-    caveat: 'The live model path is implemented but has not been run successfully.',
-    sources: [N1],
-  },
-  'blackbox-council:policy': {
-    kind: 'pipeline',
-    steps: [
-      { label: 'CMD-001', note: 'shell payloads' },
-      { label: 'FILE-001', note: 'direct deletion is blocked' },
-      { label: 'SCOPE-001, SECRET-001, NET-001, AUTH-001, HOLD-001' },
-      { label: 'TRUST-001', note: 'flags untrusted repository text (informational)' },
-      { label: 'Outcome', note: 'blocked, clarification, safeguard, approval required, or safe' },
-    ],
-    facts: [
-      { label: 'Priority', value: 'approval required, then safeguard, then safe, then clarification' },
-      { label: 'Blocked', value: 'A blocked option is never selected' },
-    ],
-    caveat: 'Pure code: no network, database, or model call decides the outcome.',
-    sources: [N1],
-  },
-  'blackbox-council:gate': {
-    kind: 'pipeline',
-    steps: [
-      { label: 'Build a dry-run manifest and a backup manifest' },
-      { label: 'Hash the exact action' },
-      { label: 'A human approves that hash' },
-      { label: 'Execute (a simulated archive)' },
-      { label: 'Roll back if needed' },
-    ],
-    facts: [
-      { label: 'Inactive for', value: 'at least 180 days' },
-      { label: 'Recovery window', value: 'at least 30 days' },
-      { label: 'Max files', value: '10 per action' },
-    ],
-    sources: [N1],
-  },
-  'blackbox-council:db': {
-    kind: 'generic',
-    facts: [{ label: 'Store', value: 'SQLite through SQLAlchemy (run history)' }],
-    sources: [N1],
-  },
-
   /* ---------------- WatchNextAI ---------------- */
   'watchnextai:client': {
     kind: 'generic',
@@ -542,11 +454,6 @@ export const projectChips: Record<string, { label: string; value: string }[]> = 
     { label: 'access token', value: '1 h' }, // E2 L66
     { label: 'refresh token', value: '7 days' }, // E8 L208
     { label: 'refresh reuse', value: 'detected' }, // E2 L59
-  ],
-  'blackbox-council': [
-    { label: 'decides', value: 'policy code' }, // N1 L29
-    { label: 'mode', value: 'mock' }, // N1 L9
-    { label: 'deployed', value: 'no' }, // N1 L33
   ],
   watchnextai: [
     { label: 'search', value: 'movies, TV, anime' }, // E1 L15

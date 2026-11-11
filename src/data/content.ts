@@ -34,7 +34,7 @@ export interface Project {
   title: string
   /** Top projects get a full case study and a scene in the Systems stage. */
   featured: boolean
-  /** Compact cards (Also built) only need title, purpose, links, status. */
+  /** Compact rows only need title, purpose, links, status. */
   compact?: boolean
   status?: 'In progress'
   demoStatus: DemoStatus
@@ -46,6 +46,8 @@ export interface Project {
   decisionSource?: string
   /** Optional screenshot path; leave unset until a real capture exists. */
   screenshot?: string
+  /** Optional caption shown under the screenshot. */
+  screenshotCaption?: string
   tags: string[]
   /** Max 2 bullets, each 25 words or fewer: purpose first, then the decision. */
   details: string[]
@@ -57,6 +59,7 @@ export const projects: Project[] = [
     title: 'ComplexityLab',
     featured: true,
     demoStatus: 'Live', // project-evidence §5 L137
+    screenshot: '/shots/complexitylab-desktop.webp',
     // project-evidence §3 L80 (7 languages), L81 (8 classes)
     purpose: 'Paste code in seven languages and get its Big-O time complexity.',
     decision:
@@ -78,6 +81,8 @@ export const projects: Project[] = [
     title: 'AI Guardrail',
     featured: true,
     demoStatus: 'Repo only', // new-repos-evidence §2 L76 (no live URL)
+    screenshot: '/shots/ai-guardrail-local.webp',
+    screenshotCaption: 'Recorded locally',
     // new-repos-evidence §2 L82, L83
     purpose: 'Screens prompts before they reach an LLM, and checks its replies afterward.',
     decision:
@@ -114,27 +119,10 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: 'Blackbox Council',
-    featured: true,
-    status: 'In progress',
-    demoStatus: 'Repo only', // new-repos-evidence §1 L33 (not deployed)
-    // new-repos-evidence §1 L44, L48
-    purpose: "Checks an AI agent's proposed action before it runs, with a human approval step.",
-    decision: 'Deterministic policy code, not model output, sets the enforced outcome.',
-    decisionSource: 'new-repos-evidence §1 L29',
-    tags: ['Python', 'FastAPI', 'Pydantic', 'SQLAlchemy', 'Next.js', 'TypeScript', 'Playwright', 'pytest'],
-    details: [
-      // new-repos-evidence §1 L29, L44, L49
-      "A deterministic policy engine, not the model, decides: deletion is blocked; a simulated archive needs human approval bound to the exact action's hash.",
-      // new-repos-evidence §1 L9, L32, L33, L53, L55
-      'A two-day hackathon build running in mock mode; the live model integration is implemented but unverified, and it is not deployed.',
-    ],
-    links: [{ label: 'View on GitHub', href: 'https://github.com/tirth6851/blackbox-council' }],
-  },
-  {
     title: 'WatchNextAI',
     featured: true,
     demoStatus: 'Live', // project-evidence §5 L136
+    screenshot: '/shots/watchnextai-desktop.webp',
     // project-evidence §1 L15, L35, L36
     purpose: 'Search movies, TV, and anime at once and get picks from your watch history.',
     decision: 'A Jikan outage degrades to an empty anime list instead of failing the whole search.',
@@ -149,20 +137,6 @@ export const projects: Project[] = [
     links: [
       { label: 'Live Demo', href: 'https://watchnextai-orpin.vercel.app/' },
       { label: 'View on GitHub', href: 'https://github.com/tirth6851/watchnextai' },
-    ],
-  },
-  {
-    title: 'SponsorScout AI',
-    featured: false,
-    compact: true,
-    demoStatus: 'Live', // project-evidence §5 L138
-    // project-evidence §4 L108-L112
-    purpose: 'Visa-aware job matching that ranks roles by authorization and sponsorship fit.',
-    tags: ['Next.js', 'TypeScript', 'React', 'Supabase', 'Groq', 'Framer Motion'],
-    details: ['Visa-aware job matching that ranks roles by authorization and sponsorship fit.'],
-    links: [
-      { label: 'Live Demo', href: 'https://sponsorscout-ai.vercel.app/' },
-      { label: 'View on GitHub', href: 'https://github.com/tirth6851/sponsorscout-ai' },
     ],
   },
   {
