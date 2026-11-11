@@ -26,3 +26,6 @@ dist-ssr
 # Local reference material (legacy site + design snippets)
 _reference
 qa-shots/
+
+# Local Playwright login profile (never commit)
+.playwright-profile/
