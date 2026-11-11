@@ -24,19 +24,30 @@ export interface Stat {
   label: string
 }
 
-export const stats: Stat[] = [
-  { value: 3.52, decimals: 2, label: 'Cumulative GPA' },
-  { value: 7, label: 'Projects Built' },
-  { value: 4, label: 'Live Deployments' },
-  { value: 800, suffix: '+', label: 'Automated Tests' },
-]
+/* Only the GPA is kept as a numeric stat (per CLAUDE.md). The Summer 2027
+   target is stated in the hero copy, not as a counter. */
+export const stats: Stat[] = [{ value: 3.52, decimals: 2, label: 'Cumulative GPA' }]
+
+export type DemoStatus = 'Live' | 'In progress' | 'Repo only'
 
 export interface Project {
   title: string
   /** Top projects get a full case study and a scene in the Systems stage. */
   featured: boolean
+  /** Compact cards (Also built) only need title, purpose, links, status. */
+  compact?: boolean
   status?: 'In progress'
+  demoStatus: DemoStatus
+  /** User-facing purpose, max 14 words. */
+  purpose: string
+  /** One engineering decision or tradeoff (featured projects only). */
+  decision?: string
+  /** Evidence-doc reference for `decision`. */
+  decisionSource?: string
+  /** Optional screenshot path; leave unset until a real capture exists. */
+  screenshot?: string
   tags: string[]
+  /** Max 2 bullets, each 25 words or fewer: purpose first, then the decision. */
   details: string[]
   links: { label: string; href: string }[]
 }
@@ -45,11 +56,18 @@ export const projects: Project[] = [
   {
     title: 'ComplexityLab',
     featured: true,
+    demoStatus: 'Live', // project-evidence §5 L137
+    // project-evidence §3 L80 (7 languages), L81 (8 classes)
+    purpose: 'Paste code in seven languages and get its Big-O time complexity.',
+    decision:
+      'A deterministic heuristic engine backs the LLM, so analysis still works when Groq is down or returns bad JSON.',
+    decisionSource: 'project-evidence §3 L86, L96',
     tags: ['Next.js', 'TypeScript', 'React', 'Supabase', 'Clerk', 'Groq', 'Vitest'],
     details: [
-      'Full-stack Big-O code complexity analyzer for 7 languages (TypeScript, JavaScript, Python, Java, Go, Rust, C++) classifying 8 complexity classes (O(1) through O(n!)) with 35 built-in code templates and per-user history.',
-      'Dual-engine analysis pipeline: Groq LLM (temperature 0, structured JSON) with automatic fallback to a deterministic heuristic engine detecting loop nesting, recursion branching, and memoization.',
-      '59 Vitest test files with 570+ test cases (Testing Library); Clerk v7 auth (Google OAuth only), Supabase PostgreSQL with RLS enabled on 9 tables, 33 pages and 3 API routes; also an AI chat tutor with keyword retrieval and a Judge0 code playground.',
+      // project-evidence §3 L80, L81
+      'Paste TypeScript, JavaScript, Python, Java, Go, Rust, or C++ and get its Big-O class, from O(1) through O(n!).',
+      // project-evidence §3 L86, L96
+      'If the Groq model is unavailable or returns malformed JSON, a deterministic heuristic engine answers instead and says so.',
     ],
     links: [
       { label: 'Live Demo', href: 'https://complexity-lab-eight.vercel.app/' },
@@ -59,11 +77,18 @@ export const projects: Project[] = [
   {
     title: 'AI Guardrail',
     featured: true,
+    demoStatus: 'Repo only', // new-repos-evidence §2 L76 (no live URL)
+    // new-repos-evidence §2 L82, L83
+    purpose: 'Screens prompts before they reach an LLM, and checks its replies afterward.',
+    decision:
+      'Kept the TF-IDF and logistic regression classifier after a DistilBERT alternative regressed a protected test case.',
+    decisionSource: 'new-repos-evidence §2 L84, L90',
     tags: ['Python', 'FastAPI', 'scikit-learn', 'Groq', 'pytest'],
     details: [
-      'Layered prompt-safety pipeline: input normalization and decoding (unicode folding, leetspeak, zero-width stripping, base64 and hex), a banned-word filter, an intent-gated weapons backstop, injection heuristics, and a TF-IDF plus logistic regression input classifier.',
-      'Groq llama-3.3-70b-versatile call checked by an output classifier and PII redaction (email, SSN, credit card, phone, IP address); a model failure returns an explicit error decision instead of an answer.',
-      'FastAPI service with 4 routes, API-key tenants, per-tenant rate limiting, repeat-offender escalation, and multi-turn session lockout after 3 flagged turns; 63 declared pytest tests and a regression gate with protected anchor cases. Evaluated and rejected a DistilBERT classifier because it regressed a protected case.',
+      // new-repos-evidence §2 L72 (train_classifier.py), L82, L83, L87. Groq is the protected downstream LLM, not the safety check.
+      'Its own TF-IDF and logistic regression classifier screens each prompt before the protected Groq llama-3.3-70b model runs, then screens the reply.',
+      // new-repos-evidence §2 L70 (fail-closed per code comments; exact return values not individually traced), L84, L90
+      'Fails closed when the classifier errors. A DistilBERT classifier was evaluated and rejected because it regressed a protected test case.',
     ],
     links: [{ label: 'View on GitHub', href: 'https://github.com/tirth6851/AI_Guardrail' }],
   },
@@ -71,10 +96,18 @@ export const projects: Project[] = [
     title: 'Java JWT Authentication Service',
     featured: true,
     status: 'In progress',
+    demoStatus: 'In progress', // project-evidence §5 L139 (no demo URL)
+    // project-evidence §2 L56, L66
+    purpose: 'Sign up, log in, and stay signed in through a token-based REST API.',
+    decision:
+      'Wrong password and unknown email return the same 401, so the response text never reveals which emails exist. Timing equalization is not claimed.',
+    decisionSource: 'project-evidence §2 L51, L68',
     tags: ['Java 17', 'Spring Boot', 'Spring Security', 'JJWT', 'JUnit 5', 'Mockito', 'Testcontainers', 'Flyway'],
     details: [
-      'Stateless JWT REST API with five endpoints (signup, login, refresh, logout, me): BCrypt hashing, HS256 access tokens (JJWT 0.12.5), rotating refresh tokens with reuse detection, Bucket4j rate limiting, and a custom OncePerRequestFilter; uniform 401 for wrong-password and unknown-email.',
-      '75 automated tests across 8 files (JUnit 5, Mockito, MockMvc, Testcontainers): 40 MockMvc integration tests over the HTTP contract, plus unit tests for JWT handling, the auth filter, refresh tokens, and the service layer. PostgreSQL with Flyway migrations in production, H2 in development, GitHub Actions CI.',
+      // project-evidence §2 L56, L59, L66
+      'Sign up, log in, refresh a session, and log out through a stateless JWT API; reuse of an old refresh token is detected.',
+      // project-evidence §2 L51, L68 (timing equalization NOT verified; do not claim timing-safe)
+      'A wrong password and an unknown email return the same 401 "Invalid credentials", so the response does not reveal registered emails.',
     ],
     links: [
       { label: 'View on GitHub', href: 'https://github.com/tirth6851/auth-service-java' },
@@ -84,22 +117,34 @@ export const projects: Project[] = [
     title: 'Blackbox Council',
     featured: true,
     status: 'In progress',
+    demoStatus: 'Repo only', // new-repos-evidence §1 L33 (not deployed)
+    // new-repos-evidence §1 L44, L48
+    purpose: "Checks an AI agent's proposed action before it runs, with a human approval step.",
+    decision: 'Deterministic policy code, not model output, sets the enforced outcome.',
+    decisionSource: 'new-repos-evidence §1 L29',
     tags: ['Python', 'FastAPI', 'Pydantic', 'SQLAlchemy', 'Next.js', 'TypeScript', 'Playwright', 'pytest'],
     details: [
-      'Pre-action policy gate for AI agents: a FastAPI backend runs a four-pass council (planner, red team, privacy, arbiter) plus five controlled prompt-perturbation tests, while a deterministic policy engine, not the model, decides the enforced outcome.',
-      'Direct deletion is blocked by policy; the safe path is a bounded archive simulation that needs human approval bound to a hash of the exact action, a dry-run manifest, a backup manifest, and a 30-day recovery window. Untrusted repository text is treated as data, so an embedded override instruction is flagged and cannot change the outcome.',
-      '74 backend pytest tests and 6 Playwright end-to-end tests with a three-job GitHub Actions CI. Built in two days for a hackathon; runs in mock mode, and the live model integration is implemented but not yet verified.',
+      // new-repos-evidence §1 L29, L44, L49
+      "A deterministic policy engine, not the model, decides: deletion is blocked; a simulated archive needs human approval bound to the exact action's hash.",
+      // new-repos-evidence §1 L9, L32, L33, L53, L55
+      'A two-day hackathon build running in mock mode; the live model integration is implemented but unverified, and it is not deployed.',
     ],
     links: [{ label: 'View on GitHub', href: 'https://github.com/tirth6851/blackbox-council' }],
   },
   {
     title: 'WatchNextAI',
     featured: true,
+    demoStatus: 'Live', // project-evidence §5 L136
+    // project-evidence §1 L15, L35, L36
+    purpose: 'Search movies, TV, and anime at once and get picks from your watch history.',
+    decision: 'A Jikan outage degrades to an empty anime list instead of failing the whole search.',
+    decisionSource: 'project-evidence §1 L36',
     tags: ['Python', 'Flask', 'Supabase', 'PostgreSQL', 'Vercel', 'Groq', 'TMDB API', 'Jikan API'],
     details: [
-      'Full-stack media discovery platform: 27 JSON API routes plus 10 server-rendered pages over movies, TV, and anime (TMDB + Jikan v4); deployed on Vercel with Supabase Auth supporting Google OAuth, OTP, and MFA/TOTP.',
-      'Content-based recommendation engine: two ThreadPoolExecutor stages (4 workers each) feed a weighted score of 40% frequency, 25% rating, 25% genre overlap, and 10% quality; search fans out across TMDB movies, TMDB TV, and Jikan in parallel.',
-      'Groq LLM (llama-3.3-70b-versatile) AI chat; Supabase schema with 3 tables, 3 composite unique indexes, and 10 RLS policies; per-route flask-limiter limits (for example 20 per hour on chat and 30 per minute on search) over a 300 per hour default; 7 smoke tests.',
+      // project-evidence §1 L15, L16 (weights re-verified, kept in the explainer), L35
+      'One search covers TMDB movies, TMDB TV, and Jikan anime in parallel; recommendations are seeded from titles you have watched.',
+      // project-evidence §1 L36
+      'If Jikan fails, the anime results come back empty instead of breaking the whole search.',
     ],
     links: [
       { label: 'Live Demo', href: 'https://watchnextai-orpin.vercel.app/' },
@@ -109,12 +154,12 @@ export const projects: Project[] = [
   {
     title: 'SponsorScout AI',
     featured: false,
+    compact: true,
+    demoStatus: 'Live', // project-evidence §5 L138
+    // project-evidence §4 L108-L112
+    purpose: 'Visa-aware job matching that ranks roles by authorization and sponsorship fit.',
     tags: ['Next.js', 'TypeScript', 'React', 'Supabase', 'Groq', 'Framer Motion'],
-    details: [
-      'Visa-aware job-matching platform with an 8-factor scoring algorithm capped at 100 (authorization compatibility 30 pts, skills overlap 22 pts, sponsorship history 18 pts) classifying roles into Realistic/Stretch/Low-Fit tiers.',
-      'Multi-source ingestion pipeline from Adzuna, SerpApi (Google Jobs), and USAJobs; sponsorship signal detection across 31 phrases (16 risky, 15 positive); listings deduplicated and normalized into Supabase PostgreSQL with RLS across 10 tables.',
-      'Groq LLM (llama-3.3-70b-versatile) for AI career strategy generation with a deterministic fallback; Supabase Auth for user profiles and saved opportunities.',
-    ],
+    details: ['Visa-aware job matching that ranks roles by authorization and sponsorship fit.'],
     links: [
       { label: 'Live Demo', href: 'https://sponsorscout-ai.vercel.app/' },
       { label: 'View on GitHub', href: 'https://github.com/tirth6851/sponsorscout-ai' },
@@ -123,11 +168,12 @@ export const projects: Project[] = [
   {
     title: 'MarkItDown Web',
     featured: false,
+    compact: true,
+    demoStatus: 'Live', // new-repos-evidence §3 L105
+    // new-repos-evidence §3 L99
+    purpose: 'Convert uploaded documents or pasted text and HTML into Markdown.',
     tags: ['Python', 'Flask', 'MarkItDown', 'Pillow', 'Tailwind CSS', 'Vercel'],
-    details: [
-      'Document-to-Markdown web tool: a Flask backend wraps the Microsoft MarkItDown library to convert uploaded PDF, Word, PowerPoint, and Excel files, or pasted text and HTML, into Markdown.',
-      'Two conversion endpoints (file upload and pasted content) with a 50 MB upload limit set in the Flask config and a Pillow-based image handler that returns format, dimensions, and EXIF metadata; single-page drag-and-drop interface with copy and save-as-.md, deployed on Vercel.',
-    ],
+    details: ['Convert uploaded documents or pasted text and HTML into Markdown.'],
     links: [
       { label: 'Live Demo', href: 'https://markitdown-web-rho.vercel.app/' },
       { label: 'View on GitHub', href: 'https://github.com/tirth6851/markitdown-web' },
@@ -148,10 +194,11 @@ export const experiences: Experience[] = [
     company: 'Cleveland State University',
     date: 'August 2025 – Present',
     bullets: [
-      'Competitively selected to provide instructional support for Precalculus I, serving approximately 30 students per session.',
-      'Diagnosed comprehension gaps across student cohorts and adapted practice activities based on participation patterns to improve concept retention.',
-      'Translated abstract concepts — algebra, trigonometry, functions — into structured problem-solving frameworks for students from varied learning backgrounds.',
-      'Maintained weekly session documentation covering learning objectives, topic coverage, and student response trends.',
+      // owner-confirmed, not in evidence docs
+      'Selected to support Precalculus I, working with approximately 30 students per session.',
+      'Notice where students get stuck and change the practice problems to match.',
+      'Break algebra, trigonometry, and function problems into clear, step-by-step methods.',
+      'Keep weekly notes on what each session covered and how students responded.',
     ],
   },
   {
@@ -159,9 +206,10 @@ export const experiences: Experience[] = [
     company: 'CENTERS Recreation Center, Cleveland State University',
     date: 'January 2026 – Present',
     bullets: [
-      'Supported 100+ members per shift by maintaining facility operations, enforcing safety protocols, and responding to incidents including injury response procedures.',
-      'Delivered customer service across reception and member inquiry functions, maintaining positive experience under high-traffic conditions.',
-      'Coordinated with operations supervisors on daily administrative tasks and facility operational efficiency.',
+      // owner-confirmed, not in evidence docs
+      'Help run the recreation center for 100+ members per shift, including safety rules and injury response.',
+      'Staff the front desk and answer member questions during busy hours.',
+      'Handle daily admin tasks with the operations supervisors.',
     ],
   },
 ]

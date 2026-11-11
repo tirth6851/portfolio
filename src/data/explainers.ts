@@ -211,16 +211,20 @@ export const explainers: Record<string, ExplainerSpec> = {
     kind: 'classifier',
     threshold: 0.3,
     facts: [
-      { label: 'Model', value: 'TF-IDF features with logistic regression' },
-      { label: 'Input threshold', value: 'Unsafe at 0.30' },
+      { label: 'Role', value: 'The core safety check: it screens the prompt before the LLM and the reply after it' },
+      { label: 'Model', value: 'TF-IDF features with logistic regression (not a neural network)' },
+      { label: 'Thresholds', value: 'Unsafe at 0.30 on input, 0.50 on output' },
+      { label: 'On error', value: 'Fails closed, per the code comments' },
+      { label: 'Rejected', value: 'A DistilBERT alternative regressed a protected case, so it was not adopted' },
     ],
-    caveat: 'Trained on a gated dataset that is not in the repo; the offline eval set has 38 hand-built cases.',
+    caveat: 'Trained on a gated dataset that is not in the repo, so training is not reproducible from the repo alone.',
     sources: [N2],
   },
   'ai-guardrail:model': {
     kind: 'neural',
     model: 'llama-3.3-70b-versatile',
     facts: [
+      { label: 'Role', value: 'The downstream LLM being protected; it only runs after the input screen passes' },
       { label: 'Model', value: 'llama-3.3-70b-versatile (Groq)' },
       { label: 'On failure', value: 'Returns an explicit ERROR decision; the error text is never used as an answer' },
     ],
@@ -522,37 +526,30 @@ export const ILLUSTRATIVE: Partial<Record<ExplainerSpec['kind'], string>> = {
   curves: 'Illustrative curves of how each complexity class grows.',
 }
 
-/** Quick facts shown as chips on each project slide. */
+/** Quick facts shown as chips on each project slide. No test, file, table, or route counts. */
 export const projectChips: Record<string, { label: string; value: string }[]> = {
   complexitylab: [
-    { label: 'languages', value: '7' },
-    { label: 'complexity classes', value: '8' },
-    { label: 'templates', value: '35' },
-    { label: 'test files', value: '59' },
-    { label: 'tables with RLS', value: '9' },
+    { label: 'languages', value: '7' }, // E3 L80
+    { label: 'complexity classes', value: '8' }, // E3 L81
+    { label: 'fallback', value: 'heuristic' }, // E3 L86
   ],
   'ai-guardrail': [
-    { label: 'API routes', value: '4' },
-    { label: 'declared tests', value: '63' },
-    { label: 'PII types redacted', value: '5' },
-    { label: 'flagged turns lock a session', value: '3' },
+    { label: 'core check', value: 'TF-IDF + LR' }, // N2 L82
+    { label: 'on error', value: 'fail closed' }, // N2 L70
+    { label: 'protected LLM', value: 'Groq' }, // N2 L83
   ],
   'jwt-auth': [
-    { label: 'endpoints', value: '5' },
-    { label: 'tests', value: '75' },
-    { label: 'access token', value: '1 h' },
-    { label: 'refresh token', value: '7 days' },
+    { label: 'access token', value: '1 h' }, // E2 L66
+    { label: 'refresh token', value: '7 days' }, // E8 L208
+    { label: 'refresh reuse', value: 'detected' }, // E2 L59
   ],
   'blackbox-council': [
-    { label: 'council passes', value: '4' },
-    { label: 'perturbation tests', value: '5' },
-    { label: 'pytest tests', value: '74' },
-    { label: 'e2e tests', value: '6' },
+    { label: 'decides', value: 'policy code' }, // N1 L29
+    { label: 'mode', value: 'mock' }, // N1 L9
+    { label: 'deployed', value: 'no' }, // N1 L33
   ],
   watchnextai: [
-    { label: 'JSON routes', value: '27' },
-    { label: 'RLS policies', value: '10' },
-    { label: 'smoke tests', value: '7' },
-    { label: 'live', value: 'Vercel' },
+    { label: 'search', value: 'movies, TV, anime' }, // E1 L15
+    { label: 'live', value: 'Vercel' }, // E1 §5 L136
   ],
 }
