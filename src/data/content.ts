@@ -59,7 +59,7 @@ export const projects: Project[] = [
     title: 'ComplexityLab',
     featured: true,
     demoStatus: 'Live', // project-evidence §5 L137
-    screenshot: '/shots/complexitylab-desktop.webp',
+    screenshot: '/shots/complexitylab-analyzer.webp',
     // project-evidence §3 L80 (7 languages), L81 (8 classes)
     purpose: 'Paste code in seven languages and get its Big-O time complexity.',
     decision:
