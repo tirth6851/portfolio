@@ -41,7 +41,16 @@ export function FallbackCarousel({ graphs, index, onIndexChange, highlightNodeId
   return (
     <div ref={track} onScroll={onScroll} className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {graphs.map((g, i) => (
-        <div key={g.id} className="grid h-full w-full shrink-0 snap-center place-items-center px-4 pb-[27rem] pt-32 sm:px-16 lg:pb-24 lg:pl-[34rem] lg:pr-14 lg:pt-36" aria-hidden={i !== index}>
+        <div
+          key={g.id}
+          // Phones: the request list can be taller than the band between the headline and the project card,
+          // so it starts below the headline and scrolls inside its slide instead of centring under the title.
+          className={`grid h-full w-full shrink-0 snap-center px-4 pb-[27rem] sm:px-16 lg:pb-24 lg:pl-[34rem] lg:pr-14 lg:pt-36 ${
+            narrow ? 'place-items-start overflow-y-auto overscroll-y-contain pt-44' : 'place-items-center pt-32'
+          }`}
+          aria-hidden={i !== index}
+          {...(narrow && i === index ? { role: 'region', 'aria-label': `${g.project} request path`, tabIndex: 0 } : {})}
+        >
           {narrow ? (
             <div className="glass w-full max-w-md overflow-hidden">
               <PathList graph={g} activeEdge={i === index ? activeEdge : null} />
