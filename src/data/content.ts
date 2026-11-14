@@ -113,9 +113,13 @@ export const projects: Project[] = [
       'Sign up, log in, refresh a session, and log out through a stateless JWT API; reuse of an old refresh token is detected.',
       // project-evidence §2 L51, L68 (timing equalization NOT verified; do not claim timing-safe)
       'A wrong password and an unknown email return the same 401 "Invalid credentials", so the response does not reveal registered emails.',
+      // Verified via gh: issue #27 (opened 2026-11-11), PR #38 (opened 2026-11-12, merged 2026-11-14 by the owner after review)
+      'Received its first outside contribution: a production connection-pool fix (PR #38) for an issue I opened, merged in November 2026 after review.',
     ],
     links: [
       { label: 'View on GitHub', href: 'https://github.com/tirth6851/auth-service-java' },
+      { label: 'Issue #27', href: 'https://github.com/tirth6851/auth-service-java/issues/27' },
+      { label: 'PR #38', href: 'https://github.com/tirth6851/auth-service-java/pull/38' },
     ],
   },
   {
