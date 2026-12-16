@@ -197,7 +197,7 @@ export function createWorld(graphs: ArchGraph[], palette: ScenePalette) {
         for (let g = 0; g < visuals.length; g++) {
           const graph = visuals[g]
           // Cull whole distant constellations while keeping the adjacent graphs built and ready.
-          graph.root.visible = Math.abs(graph.root.position.x - camera.position.x) < 37
+          graph.root.visible = Math.abs(graph.root.position.x - camera.position.x) < 48
           if (!graph.root.visible) {
             // Keep the shared trail buffer cursor aligned without animating anything off-screen.
             cursor += graph.edges.length * trailLength

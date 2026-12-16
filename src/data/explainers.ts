@@ -39,6 +39,7 @@ const E2 = 'project-evidence §2 (auth-service-java)'
 const E3 = 'project-evidence §3 (ComplexityLab)'
 const E8 = 'project-evidence §8 (re-verified in source)'
 const N2 = 'new-repos-evidence §2 (AI_Guardrail)'
+const N6 = 'new-repos-evidence §6 (source check, 2026-12-16)'
 
 export const explainers: Record<string, ExplainerSpec> = {
   /* ---------------- ComplexityLab ---------------- */
@@ -168,6 +169,32 @@ export const explainers: Record<string, ExplainerSpec> = {
     ],
     caveat: 'Abuse state is in memory, so it works for a single process only.',
     sources: [N2],
+  },
+  'ai-guardrail:log': {
+    kind: 'pipeline',
+    steps: [
+      { label: 'The CLI or API gets a decision' },
+      { label: 'Redact PII from the prompt' },
+      { label: 'Hash the original with a salt' },
+      { label: 'Insert one row into SQLite' },
+    ],
+    facts: [
+      { label: 'Stored prompt', value: 'PII-redacted, never raw' },
+      { label: 'Hash', value: 'Salted SHA-256' },
+    ],
+    sources: [N6],
+  },
+  'watchnextai:email': {
+    kind: 'routes',
+    routes: [
+      { method: 'POST', path: '/api/send-welcome-email' },
+      { method: 'POST', path: '/api/schedule-checkin-email' },
+    ],
+    facts: [
+      { label: 'Transport', value: 'SMTP' },
+      { label: 'Not configured', value: 'Sending is skipped' },
+    ],
+    sources: [N6],
   },
   'ai-guardrail:session': {
     kind: 'pipeline',

@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three'
 
-export const GRAPH_SPACING = 32
+export const GRAPH_SPACING = 40
 
 /** Analytic critically damped spring; stable even when a frame is delayed. */
 export function spring(value: number, velocity: number, target: number, dt: number) {
@@ -69,7 +69,8 @@ export function createCameraRig(index: number) {
       const freeWidth = Math.max(160, area.right - area.left)
       const freeHeight = Math.max(160, area.bottom - area.top)
       // Fit one graph (nodes and labels, about 15.2 by 8.4 units) inside the free area and centre it there.
-      const pixelsPerUnit = Math.min(56, freeWidth / 15.2, freeHeight / 8.4)
+      // Labels keep a fixed pixel size, so narrow areas also reserve room for the outermost ones.
+      const pixelsPerUnit = Math.min(56, freeWidth / 15.2, (freeWidth - 130) / 12.2, freeHeight / 8.4)
       camera.setViewOffset(width, height, width / 2 - (area.left + area.right) / 2, height / 2 - (area.top + area.bottom) / 2, width, height)
       distance = height / 2 / pixelsPerUnit / Math.tan(20 * Math.PI / 180)
       camera.updateProjectionMatrix()

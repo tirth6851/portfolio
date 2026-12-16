@@ -1,7 +1,8 @@
 /* ============================================================
    System graphs for the signature 3D scene and its DOM fallback.
    Every fact here is backed by docs/project-evidence.md
-   (verified against repo HEADs on 2026-10-06).
+   (verified against repo HEADs on 2026-10-06), with later
+   additions in docs/new-repos-evidence.md §6 (2026-12-16).
    Layout units are abstract: x = request flow (left→right),
    y = vertical offset, z = depth layer.
    ============================================================ */
@@ -53,7 +54,7 @@ export const architectures: ArchGraph[] = [
       { from: 'route', to: 'heuristic', label: 'on failure', fallback: true },
       { from: 'groq', to: 'classes' },
       { from: 'heuristic', to: 'classes', fallback: true },
-      { from: 'classes', to: 'db' },
+      { from: 'classes', to: 'db', label: 'save' },
     ],
   },
   {
@@ -69,16 +70,19 @@ export const architectures: ArchGraph[] = [
       { id: 'classifier', label: 'Input classifier', kind: 'service', detail: 'TF-IDF and logistic regression; flags unsafe at a 0.30 threshold.', position: [1.7, 0.9, 0.2] },
       { id: 'model', label: 'Groq LLM', kind: 'external', detail: 'llama-3.3-70b-versatile. A model failure returns an explicit error decision; the error text is never used as an answer.', position: [3.2, -0.6, -0.4] },
       { id: 'output', label: 'Output check', kind: 'service', detail: 'Output classifier (unsafe at 0.50), then PII redaction for email, SSN, credit card, phone, and IP address.', position: [4.6, 1.2, 0] },
+      { id: 'log', label: 'SQLite log', kind: 'store', detail: 'The CLI and API log each decision. The stored prompt is PII-redacted, with a salted SHA-256 hash of the original.', position: [3.0, -2.0, -0.4] },
     ],
     edges: [
       { from: 'client', to: 'auth' },
-      { from: 'client', to: 'session', label: 'chat' },
+      { from: 'client', to: 'session', label: 'CLI chat' },
+      { from: 'auth', to: 'session', label: 'API chat' },
       { from: 'auth', to: 'normalize' },
       { from: 'session', to: 'normalize' },
       { from: 'normalize', to: 'filters' },
       { from: 'filters', to: 'classifier' },
       { from: 'classifier', to: 'model' },
       { from: 'model', to: 'output' },
+      { from: 'output', to: 'log', label: 'log decision' },
     ],
   },
   {
@@ -88,7 +92,7 @@ export const architectures: ArchGraph[] = [
     nodes: [
       { id: 'client', label: 'Client', kind: 'client', detail: 'Curl, Swagger, or the bundled Next.js front end.', position: [-4.6, 0, 0] },
       { id: 'filter', label: 'JWT Filter', kind: 'security', detail: 'Custom OncePerRequestFilter reads the Bearer token and sets the principal; stateless sessions, CSRF disabled.', position: [-3.1, 0.9, 0.4] },
-      { id: 'limiter', label: 'Rate limiter', kind: 'security', detail: 'Bucket4j interceptors throttle each auth endpoint per client address.', position: [-1.6, -0.9, 0.4] },
+      { id: 'limiter', label: 'Rate limiter', kind: 'security', detail: 'Bucket4j interceptors throttle login and signup per client address.', position: [-1.6, -0.9, 0.4] },
       { id: 'controller', label: 'AuthController', kind: 'api', detail: 'Five endpoints: signup, login, refresh, logout, and me.', position: [0, 0.7, 0] },
       { id: 'service', label: 'AuthService', kind: 'service', detail: 'BCrypt hashing; unknown email and wrong password return the same 401.', position: [2.0, -0.8, 0.6] },
       { id: 'jwt', label: 'JwtUtil', kind: 'security', detail: 'HS256 access tokens via JJWT 0.12.5 with a one-hour TTL; startup guard rejects secrets under 32 characters.', position: [3.7, 1.3, -0.6] },
@@ -97,6 +101,7 @@ export const architectures: ArchGraph[] = [
     ],
     edges: [
       { from: 'client', to: 'filter' },
+      { from: 'filter', to: 'jwt', label: 'verify token' },
       { from: 'filter', to: 'limiter' },
       { from: 'limiter', to: 'controller' },
       { from: 'controller', to: 'service' },
@@ -119,6 +124,7 @@ export const architectures: ArchGraph[] = [
       { id: 'recommender', label: 'Recommender', kind: 'service', detail: 'Weighted score: 40% frequency, 25% rating, 25% genre overlap, 10% quality; returns the top 24.', position: [2.6, -0.3, 0.6] },
       { id: 'db', label: 'Supabase PostgreSQL', kind: 'store', detail: 'Schema file defines 3 tables, 3 composite unique indexes, and 10 RLS policies; watched history seeds recommendations.', position: [4.3, -1.2, -0.4] },
       { id: 'llm', label: 'Groq LLM', kind: 'external', detail: 'llama-3.3-70b-versatile powers the AI chat endpoint.', position: [0.2, -1.9, -0.9] },
+      { id: 'email', label: 'SMTP email', kind: 'external', detail: 'Flask routes send welcome and watch check-in emails over SMTP, and skip sending when it is not configured.', position: [-2.6, -2.0, -0.4] },
     ],
     edges: [
       { from: 'client', to: 'auth', label: 'sign in' },
@@ -128,6 +134,7 @@ export const architectures: ArchGraph[] = [
       { from: 'pools', to: 'sources' },
       { from: 'pools', to: 'recommender', label: 'candidates' },
       { from: 'api', to: 'llm', label: 'chat' },
+      { from: 'api', to: 'email', label: 'email' },
     ],
   },
 ]

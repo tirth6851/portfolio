@@ -175,3 +175,13 @@ Red flags to avoid claiming:
 - AI_Guardrail: any F1/recall/FP number (README, HANDOFF and docstring disagree); "only 2 endpoints" (actually 4); robust weapons coverage (open unexplained bypass report); CI (none).
 - markitdown-web: image OCR/conversion (metadata only), tests, "built a converter" (wraps MarkItDown).
 - ai-browser-extension: token-scraping design and unused API-key fields.
+
+## 6. Source check of the GitDiagram overviews (2026-12-16)
+
+GitDiagram pages for four repos were used as leads only (they label themselves AI-made). Checked in shallow clones. Anything not listed here was not adopted.
+
+- AI_Guardrail @ 4897dce: `api.py` runs `require_tenant` before `/chat/message` calls `process_turn`; `cli.py` has its own `--chat` path. `api.py` calls and `cli.py` imports `log_interaction`; `guardrail/store.py` writes SQLite rows with a PII-redacted prompt and a salted SHA-256 `prompt_hash`. `guardrail/__init__.py` screens in the order normalize, filter/backstop, injection, classifier, model, output check, PII redaction.
+- auth-service-java @ 9a81c29: `config/RateLimitInterceptor.java` is a `HandlerInterceptor`, registered in `config/WebConfig.java` for `/auth/login` and `/auth/signup` only, so it runs after the `JwtAuthenticationFilter` servlet filter. GitDiagram's "rate limit before JWT filter" is wrong. The filter calls `jwtUtil.parseToken`.
+- WatchNextAI @ 7d654be: `backend/app.py` defines `/api/send-welcome-email` and `/api/schedule-checkin-email` using `smtplib`; welcome sending is skipped when SMTP credentials are unset. No Jikan call was found in `static/js`, so GitDiagram's browser-to-Jikan edge was not adopted. Email delivery and check-in timing were not tested.
+- ComplexityLab @ 2087f52: `frontend/app/api/analyze/route.ts` matches the analyze path shown; saving is a separate user action (`components/analyzer/save-actions.tsx`). The repo also has `api/execute` (Judge0) and `api/chat` (tutor), which the stage does not show.
+

@@ -230,7 +230,7 @@ export function createScene(host: HTMLDivElement, initial: ConstellationScenePro
       const flick = event.timeStamp - start.lastTime < 120 ? start.velocity : 0
       const delta = rig.x - start.startCamera
       const origin = clampIndex(props.index)
-      const moved = Math.abs(delta) > GRAPH_SPACING * 0.12 || Math.abs(flick) > 6
+      const moved = Math.abs(delta) > GRAPH_SPACING * 0.1 || Math.abs(flick) > 6
       const next = moved ? clampIndex(origin + Math.sign(Math.abs(delta) > 0.5 ? delta : flick)) : origin
       rig.slide(next)
       if (next !== clampIndex(props.index)) props.onIndexChange(next)
