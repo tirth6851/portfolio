@@ -136,6 +136,19 @@ export function createScene(host: HTMLDivElement, initial: ConstellationScenePro
       scheduleTrace()
     } else if (raf === null) raf = requestAnimationFrame(tick)
   }
+  /** The canvas minus the headline above and the project card beside it (wide) or below it (narrow). */
+  function freeArea() {
+    const stage = host.closest('[data-mode]')
+    const origin = host.getBoundingClientRect()
+    const head = stage?.querySelector('[data-stage-head]')?.getBoundingClientRect()
+    const card = stage?.querySelector('[data-stage-card]')?.getBoundingClientRect()
+    const top = head ? head.bottom - origin.top : 0
+    if (!card) return { left: 0, top, right: width, bottom: height }
+    // 80px keeps clear of the next-project arrow, 70px of the project tabs.
+    // Match Tailwind's lg breakpoint: the canvas is narrower than the window by the scrollbar.
+    if (window.matchMedia('(min-width: 1024px)').matches) return { left: card.right - origin.left + 24, top, right: width - 80, bottom: height - 70 }
+    return { left: 0, top, right: width, bottom: card.top - origin.top }
+  }
   function resize() {
     if (disposed || !renderer) return
     width = host.clientWidth
@@ -145,7 +158,7 @@ export function createScene(host: HTMLDivElement, initial: ConstellationScenePro
       const dpr = Math.min(window.devicePixelRatio || 1, quality.dpr)
       renderer.setPixelRatio(dpr)
       renderer.setSize(width, height, false)
-      rig.resize(width, height)
+      rig.resize(width, height, freeArea())
       world?.resize(width, height)
       bloom?.resize(width, height, dpr)
       wake()
@@ -217,7 +230,7 @@ export function createScene(host: HTMLDivElement, initial: ConstellationScenePro
       const flick = event.timeStamp - start.lastTime < 120 ? start.velocity : 0
       const delta = rig.x - start.startCamera
       const origin = clampIndex(props.index)
-      const moved = Math.abs(delta) > GRAPH_SPACING * 0.18 || Math.abs(flick) > 6
+      const moved = Math.abs(delta) > GRAPH_SPACING * 0.12 || Math.abs(flick) > 6
       const next = moved ? clampIndex(origin + Math.sign(Math.abs(delta) > 0.5 ? delta : flick)) : origin
       rig.slide(next)
       if (next !== clampIndex(props.index)) props.onIndexChange(next)
@@ -346,6 +359,9 @@ export function createScene(host: HTMLDivElement, initial: ConstellationScenePro
     document.addEventListener('visibilitychange', visibilityChanged)
     resizeObserver = new ResizeObserver(resize)
     resizeObserver.observe(host)
+    // The card changes height between projects, which moves the free area on small screens.
+    const card = host.closest('[data-mode]')?.querySelector('[data-stage-card]')
+    if (card) resizeObserver.observe(card)
     if (typeof IntersectionObserver !== 'undefined') {
       intersectionObserver = new IntersectionObserver(entries => {
         visible = entries.some(entry => entry.isIntersecting)

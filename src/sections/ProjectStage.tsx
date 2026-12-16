@@ -254,7 +254,7 @@ export function ProjectStage() {
           </div>
 
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-bg via-bg/70 to-transparent pb-14 pt-8">
-            <div className="wrap flex items-start justify-between gap-6">
+            <div data-stage-head className="wrap flex items-start justify-between gap-6">
               <div>
                 <p className="mono-label text-accent">01 — Projects</p>
                 <h2 className="mt-2 text-3xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
@@ -292,9 +292,9 @@ export function ProjectStage() {
 
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-bg via-bg/85 to-transparent pb-5 pt-24 lg:bg-none lg:pt-0">
             <div className="wrap">
-              <div className="glass glow-border pointer-events-auto max-w-md p-4 sm:p-6 lg:max-w-[30rem]">
+              <div data-stage-card className="glass glass-solid glow-border pointer-events-auto max-w-md p-4 sm:ml-11 sm:p-6 min-[1360px]:ml-0 lg:max-w-[25rem] lg:p-5 xl:max-w-[30rem] xl:p-6">
                 <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="text-xl font-bold tracking-tight sm:text-3xl">{graph.project}</h3>
+                  <h3 className="text-xl font-bold tracking-tight sm:text-3xl lg:text-2xl xl:text-3xl">{graph.project}</h3>
                   {project?.status && <span className="mono-label rounded-full border border-amber/60 px-2.5 py-0.5 text-[0.62rem] text-amber">{project.status}</span>}
                 </div>
                 <p className="mt-1.5 line-clamp-2 text-sm text-ink-soft sm:mt-2 sm:line-clamp-none sm:text-base">{graph.summary}</p>

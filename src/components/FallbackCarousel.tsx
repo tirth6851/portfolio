@@ -45,7 +45,7 @@ export function FallbackCarousel({ graphs, index, onIndexChange, highlightNodeId
           key={g.id}
           // Phones: the request list can be taller than the band between the headline and the project card,
           // so it starts below the headline and scrolls inside its slide instead of centring under the title.
-          className={`grid h-full w-full shrink-0 snap-center px-4 pb-[27rem] sm:px-16 lg:pb-24 lg:pl-[34rem] lg:pr-14 lg:pt-36 ${
+          className={`grid h-full w-full shrink-0 snap-center px-4 pb-[27rem] sm:px-16 lg:pb-24 lg:pl-[37rem] lg:pr-14 lg:pt-36 ${
             narrow ? 'place-items-start overflow-y-auto overscroll-y-contain pt-44' : 'place-items-center pt-32'
           }`}
           aria-hidden={i !== index}

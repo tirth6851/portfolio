@@ -108,6 +108,11 @@ button:focus-visible,
   border-radius: 1rem;
 }
 
+/* Near-opaque panel for text that sits over the moving 3D scene. */
+.glass-solid {
+  background-color: rgb(11 14 19 / 0.94);
+}
+
 .glow-border {
   position: relative;
 }

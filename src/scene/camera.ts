@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three'
 
-export const GRAPH_SPACING = 20
+export const GRAPH_SPACING = 32
 
 /** Analytic critically damped spring; stable even when a frame is delayed. */
 export function spring(value: number, velocity: number, target: number, dt: number) {
@@ -63,14 +63,15 @@ export function createCameraRig(index: number) {
     slide(index: number) { targetX = index * GRAPH_SPACING },
     drag(position: number) { x = position; targetX = position; velocity = 0; transition = 1 },
     zoom(node: Vector3 | null) { zoom = node?.clone() ?? null; begin() },
-    resize(width: number, height: number) {
+    /** `area` is the part of the canvas the page leaves uncovered, in CSS pixels. */
+    resize(width: number, height: number, area = { left: 0, top: 0, right: width, bottom: height }) {
       camera.aspect = width / height
-      // Leave room for the page's info card: wide screens shift the scene right, narrow ones shift it up.
-      if (width >= 1024) camera.setViewOffset(width, height, -Math.min(230, width * 0.16), -24, width, height)
-      else camera.setViewOffset(width, height, 0, Math.min(70, height * 0.08), width, height)
-      // Wide screens reveal the inner tips of adjacent constellations.
-      const halfWidth = camera.aspect >= 1.3 ? 12.6 : camera.aspect >= 0.8 ? 9.2 : 10.8
-      distance = Math.max(5.3, halfWidth / camera.aspect) / Math.tan(20 * Math.PI / 180)
+      const freeWidth = Math.max(160, area.right - area.left)
+      const freeHeight = Math.max(160, area.bottom - area.top)
+      // Fit one graph (nodes and labels, about 15.2 by 8.4 units) inside the free area and centre it there.
+      const pixelsPerUnit = Math.min(56, freeWidth / 15.2, freeHeight / 8.4)
+      camera.setViewOffset(width, height, width / 2 - (area.left + area.right) / 2, height / 2 - (area.top + area.bottom) / 2, width, height)
+      distance = height / 2 / pixelsPerUnit / Math.tan(20 * Math.PI / 180)
       camera.updateProjectionMatrix()
     },
     frame,
