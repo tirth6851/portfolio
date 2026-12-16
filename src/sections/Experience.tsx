@@ -25,7 +25,7 @@ export function Experience() {
             {experiences.map((exp) => (
               <Reveal key={exp.role}>
                 <article className="glass glow-border relative p-6 md:p-8">
-                  <span aria-hidden="true" className="absolute -left-[2.35rem] top-8 h-3.5 w-3.5 rounded-full border-2 border-accent bg-bg shadow-[0_0_16px_rgba(77,224,160,0.9)] md:-left-[3.2rem]" />
+                  <span aria-hidden="true" className="absolute -left-[32.5px] top-8 h-3.5 w-3.5 rounded-full border-2 border-accent bg-bg shadow-[0_0_16px_rgba(77,224,160,0.9)] md:-left-[44.5px]" />
                   <p className="mono-label text-accent">{exp.date}</p>
                   <h3 className="mt-2 text-2xl font-bold leading-tight md:text-3xl">{exp.role}</h3>
                   <p className="mono-label mt-2 text-ink-soft">{exp.company}</p>
