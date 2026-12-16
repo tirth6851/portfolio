@@ -14,27 +14,30 @@ export function Experience() {
       <div className="wrap relative z-10">
         <SectionHead index="03" kicker="Experience" title="Where I've" accent="worked." className="mb-14" />
 
-        <div ref={ref} className="relative pl-8 md:pl-12">
-          <span aria-hidden="true" className="absolute bottom-0 left-[7px] top-0 w-px bg-line md:left-[11px]" />
+        {/* --rail is the centre of both the line and the circles, so they cannot drift apart. */}
+        <div ref={ref} className="relative pl-(--pad) [--pad:2rem] [--rail:8px] md:[--pad:3rem] md:[--rail:12px]">
+          <span aria-hidden="true" className="absolute bottom-0 left-[calc(var(--rail)-1px)] top-0 w-0.5 bg-line" />
           <motion.span
             aria-hidden="true"
-            className="absolute bottom-0 left-[6px] top-0 w-[3px] origin-top rounded-full bg-gradient-to-b from-accent via-glow to-violet shadow-[0_0_18px_rgba(77,224,160,0.8)] md:left-[10px]"
+            className="absolute bottom-0 left-[calc(var(--rail)-1px)] top-0 w-0.5 origin-top rounded-full bg-gradient-to-b from-accent via-glow to-violet shadow-[0_0_18px_rgba(77,224,160,0.8)]"
             style={{ scaleY: reduce ? 1 : scrollYProgress }}
           />
           <div className="space-y-8">
             {experiences.map((exp) => (
               <Reveal key={exp.role}>
-                <article className="glass glow-border relative p-6 md:p-8">
-                  <span aria-hidden="true" className="absolute -left-[32.5px] top-8 h-3.5 w-3.5 rounded-full border-2 border-accent bg-bg shadow-[0_0_16px_rgba(77,224,160,0.9)] md:-left-[44.5px]" />
-                  <p className="mono-label text-accent">{exp.date}</p>
-                  <h3 className="mt-2 text-2xl font-bold leading-tight md:text-3xl">{exp.role}</h3>
-                  <p className="mono-label mt-2 text-ink-soft">{exp.company}</p>
-                  <ul className="mt-5 list-disc space-y-3 pl-5 leading-relaxed text-ink-soft marker:text-accent/70">
-                    {exp.bullets.map((b) => (
-                      <li key={b}>{b}</li>
-                    ))}
-                  </ul>
-                </article>
+                <div className="relative">
+                  <span aria-hidden="true" className="absolute left-[calc(var(--rail)-var(--pad)-7px)] top-8 h-3.5 w-3.5 rounded-full border-2 border-accent bg-bg shadow-[0_0_16px_rgba(77,224,160,0.9)]" />
+                  <article className="glass glow-border p-6 md:p-8">
+                    <p className="mono-label text-accent">{exp.date}</p>
+                    <h3 className="mt-2 text-2xl font-bold leading-tight md:text-3xl">{exp.role}</h3>
+                    <p className="mono-label mt-2 text-ink-soft">{exp.company}</p>
+                    <ul className="mt-5 list-disc space-y-3 pl-5 leading-relaxed text-ink-soft marker:text-accent/70">
+                      {exp.bullets.map((b) => (
+                        <li key={b}>{b}</li>
+                      ))}
+                    </ul>
+                  </article>
+                </div>
               </Reveal>
             ))}
           </div>
