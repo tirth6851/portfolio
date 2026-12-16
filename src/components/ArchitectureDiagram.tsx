@@ -1,4 +1,5 @@
 import type { ArchGraph, ArchNode } from '@/data/architectures'
+import { NodeIcon } from '@/components/NodeIcon'
 import { COLORS } from '@/theme'
 
 interface Props {
@@ -22,7 +23,7 @@ function project(node: ArchNode) {
   }
 }
 
-const boxWidth = (label: string) => Math.max(104, label.length * 8.6 + 32)
+const boxWidth = (label: string) => Math.max(116, label.length * 8.2 + 48)
 
 /** Glowing SVG schematic of a graph. Pointer-only; the component list is the keyboard path. */
 export function ArchitectureDiagram({ graph, highlightNodeId, activeEdge, onOpen }: Props) {
@@ -83,7 +84,8 @@ export function ArchitectureDiagram({ graph, highlightNodeId, activeEdge, onOpen
               strokeWidth={lit ? 2.2 : 1.4}
               filter="url(#glow-soft)"
             />
-            <text x={w / 2} y={26} textAnchor="middle" fontFamily="'Geist Mono', ui-monospace, monospace" fontSize={13.5} fill={COLORS.ink}>
+            <NodeIcon name={n.icon} x={10} y={12} />
+            <text x={w / 2 + 12} y={26} textAnchor="middle" fontFamily="'Geist Mono', ui-monospace, monospace" fontSize={13.5} fill={COLORS.ink}>
               {n.label}
             </text>
           </g>

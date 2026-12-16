@@ -1,4 +1,5 @@
 import type { ArchGraph } from '@/data/architectures'
+import { NodeIcon } from '@/components/NodeIcon'
 
 interface Props {
   graph: ArchGraph
@@ -8,7 +9,15 @@ interface Props {
 
 /** The request path as plain text: source to destination per edge, fallbacks marked. */
 export function PathList({ graph, activeEdge, className = '' }: Props) {
-  const nameOf = (id: string) => graph.nodes.find((n) => n.id === id)?.label ?? id
+  const nodeOf = (id: string) => {
+    const node = graph.nodes.find((n) => n.id === id)
+    return (
+      <span className="font-medium text-ink">
+        {node && <NodeIcon name={node.icon} size={14} className="mr-1.5 inline align-[-2px]" />}
+        {node?.label ?? id}
+      </span>
+    )
+  }
   return (
     <ol className={`divide-y divide-line ${className}`}>
       {graph.edges.map((e, i) => (
@@ -17,10 +26,10 @@ export function PathList({ graph, activeEdge, className = '' }: Props) {
           aria-current={activeEdge === i ? 'step' : undefined}
           className={`px-4 py-3 text-sm transition-colors ${activeEdge === i ? 'bg-amber/10' : ''}`}
         >
-          <span className="font-medium text-ink">{nameOf(e.from)}</span>
+          {nodeOf(e.from)}
           <span aria-hidden="true" className="mx-2 text-ink-soft">→</span>
           <span className="sr-only"> to </span>
-          <span className="font-medium text-ink">{nameOf(e.to)}</span>
+          {nodeOf(e.to)}
           {(e.label || e.fallback) && (
             <span className="mono-label mt-1 block text-ink-soft">
               {e.label}

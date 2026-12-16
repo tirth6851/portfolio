@@ -1,6 +1,6 @@
 import {
   AdditiveBlending, AmbientLight, BufferAttribute, BufferGeometry, Color, DirectionalLight,
-  DynamicDrawUsage, FogExp2, Group, LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial,
+  DynamicDrawUsage, FogExp2, Group,
   Points, PointsMaterial, QuadraticBezierCurve3, Scene, Sprite, SpriteMaterial, Vector3,
 } from 'three'
 import type { PerspectiveCamera } from 'three'
@@ -9,7 +9,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import type { ArchGraph, NodeKind } from '@/data/architectures'
 import type { ScenePalette, ZoomTarget } from './types'
-import { createGeometryLibrary } from './geometry'
+import { createIcon, ICON_SCALE } from './icons'
 import { createLabel } from './labels'
 import { createGlowTexture, createParticles } from './effects'
 import { GRAPH_SPACING } from './camera'
@@ -33,8 +33,6 @@ function kindColor(kind: NodeKind, palette: ScenePalette) {
 export function createWorld(graphs: ArchGraph[], palette: ScenePalette) {
   const scene = new Scene()
   const resources: { dispose(): void }[] = []
-  const library = createGeometryLibrary()
-  resources.push(library)
   function dispose() { resources.forEach(item => item.dispose()); scene.clear() }
   try {
     const glow = createGlowTexture()
@@ -54,28 +52,24 @@ export function createWorld(graphs: ArchGraph[], palette: ScenePalette) {
         const base = new Vector3(data.position[0] * 1.3, data.position[1] * 1.35, data.position[2] * 1.5)
         anchor.position.copy(base)
         const color = kindColor(data.kind, palette)
-        const fill = new MeshStandardMaterial({ color: new Color(palette.background).lerp(color, 0.3),
-          emissive: color, emissiveIntensity: 1.1, roughness: 0.42, metalness: 0.35,
-          flatShading: true, transparent: true })
-        const stroke = new LineBasicMaterial({ color, transparent: true })
         const haloMaterial = new SpriteMaterial({ color, map: glow, blending: AdditiveBlending,
           depthWrite: false, transparent: true, opacity: 0.8 })
-        resources.push(fill, stroke, haloMaterial)
+        resources.push(haloMaterial)
         const halo = new Sprite(haloMaterial)
-        halo.scale.setScalar(2.5)
-        const body = new Mesh(library.bodies[data.kind], fill)
-        body.scale.setScalar(1.3)
-        body.rotation.set(0.16, 0.35, 0.08)
-        body.userData.hit = { graphIndex, nodeId: data.id } satisfies NodeHit
-        body.add(new LineSegments(library.outlines.get(data.kind), stroke))
+        halo.scale.setScalar(2.6)
+        const icon = createIcon(data.icon)
+        resources.push(icon)
+        icon.sprite.userData.hit = { graphIndex, nodeId: data.id } satisfies NodeHit
         const label = createLabel(data.label, palette.ink, 2)
         resources.push(label)
         const labelScale = label.sprite.scale.clone()
-        label.sprite.position.y -= 0.2
-        anchor.add(halo, body, label.sprite)
+        // Anchored by its top edge, so a label enlarged for small screens grows away from the icon.
+        label.sprite.center.set(0.5, 1)
+        label.sprite.position.y = -0.64
+        anchor.add(halo, icon.sprite, label.sprite)
         root.add(anchor)
-        return { data, base, anchor, body, fill, stroke, label, labelScale, halo, haloMaterial,
-          phase: index * 1.71, dim: 1, pulsing: false }
+        return { data, base, anchor, icon, label, labelScale, halo, haloMaterial,
+          phase: index * 1.71, dim: 1, pulsing: false, selected: false }
       })
       const byId = new Map(nodes.map(node => [node.data.id, node]))
       const edges = graph.edges.map((data, index) => {
@@ -135,9 +129,7 @@ export function createWorld(graphs: ArchGraph[], palette: ScenePalette) {
       for (const graph of visuals) {
         for (const node of graph.nodes) {
           const color = kindColor(node.data.kind, next)
-          node.fill.color.set(next.background).lerp(color, 0.3)
-          node.fill.emissive.copy(color)
-          node.stroke.color.copy(color).multiplyScalar(1.6)
+          node.icon.setColor(`#${color.getHexString()}`, next.background)
           node.haloMaterial.color.copy(color)
           node.label.setColor(next.ink)
         }
@@ -150,7 +142,7 @@ export function createWorld(graphs: ArchGraph[], palette: ScenePalette) {
     setPalette(palette)
     return {
       scene,
-      pickables: visuals.flatMap(graph => graph.nodes.map(node => node.body)),
+      pickables: visuals.flatMap(graph => graph.nodes.map(node => node.icon.sprite)),
       palette: setPalette,
       nodePosition(target: ZoomTarget) {
         const graph = visuals.find(item => item.graph.id === target.graphId)
@@ -177,11 +169,10 @@ export function createWorld(graphs: ArchGraph[], palette: ScenePalette) {
             const zoomed = zoom?.graphId === graph.graph.id && zoom.nodeId === node.data.id
             node.pulsing = !!zoomed
             node.dim = zoom ? zoomed ? 1.5 : 0.15 : base * (selected || endpoint ? 1.5 : active || traced ? 0.22 : 1)
-            node.fill.opacity = Math.min(1, node.dim)
-            node.fill.emissiveIntensity = node.dim * 1.2 * (node.data.kind === 'client' ? 0.45 : 1)
-            node.stroke.opacity = Math.min(1, node.dim)
+            node.icon.material.opacity = Math.min(1, node.dim)
+            node.selected = selected
             node.label.material.opacity = Math.min(1, node.dim)
-            node.haloMaterial.opacity = node.dim * 0.8
+            node.haloMaterial.opacity = node.dim * 0.55
           }
           graph.edges.forEach(edge => {
             const connected = active && (edge.data.from === active || edge.data.to === active)
@@ -205,14 +196,15 @@ export function createWorld(graphs: ArchGraph[], palette: ScenePalette) {
           }
           for (const node of graph.nodes) {
             node.anchor.position.y = node.base.y + (moving ? Math.sin(time * 0.8 + node.phase) * 0.09 : 0)
-            node.body.rotation.y = 0.35 + (moving ? Math.sin(time * 0.4 + node.phase) * 0.35 : 0)
-            node.body.rotation.z = 0.08 + (moving ? Math.sin(time * 0.3 + node.phase) * 0.12 : 0)
-            node.fill.emissiveIntensity = node.dim * (node.pulsing && moving ? 1.4 + Math.sin(time * 2.5) * 0.18 : 1.2) * (node.data.kind === 'client' ? 0.45 : 1)
             worldPosition.copy(node.anchor.position).add(graph.root.position)
             const distance = camera.position.distanceTo(worldPosition)
             // Label font is 28px on the texture; keep it at least 14 CSS pixels on screen.
             const unitsPerPixel = 2 * distance * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, height)
             node.label.sprite.scale.copy(node.labelScale).multiplyScalar(Math.max(1, 14 * unitsPerPixel / (28 * 0.0098)))
+            const grow = Math.max(1, 28 * unitsPerPixel / ICON_SCALE)
+            const emphasis = node.pulsing ? (moving ? 1 + Math.sin(time * 2.5) * 0.04 : 1) : node.selected ? 1.15 : 1
+            node.icon.sprite.scale.setScalar(ICON_SCALE * grow * emphasis)
+            node.label.sprite.position.y = -0.64 * grow
           }
           for (let e = 0; e < graph.edges.length; e++) {
             const edge = graph.edges[e]

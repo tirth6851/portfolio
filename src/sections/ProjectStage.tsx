@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, useInView, useReducedMotion } from 'motion/react'
 import { architectures, type NodeKind } from '@/data/architectures'
+import { NodeIcon } from '@/components/NodeIcon'
 import { projects } from '@/data/content'
 import { projectChips } from '@/data/explainers'
 import { scenePalette } from '@/theme'
@@ -403,9 +404,12 @@ export function ProjectStage() {
                   onMouseLeave={() => setHighlightNodeId(null)}
                   onFocus={() => setHighlightNodeId(n.id)}
                   onBlur={() => setHighlightNodeId(null)}
-                  className="group flex w-full items-baseline justify-between gap-4 py-3 text-left transition-colors hover:text-accent"
+                  className="group flex w-full items-center justify-between gap-4 py-3 text-left transition-colors hover:text-accent"
                 >
-                  <span className="font-medium">{n.label}</span>
+                  <span className="flex items-center gap-2.5 font-medium">
+                    <NodeIcon name={n.icon} className="shrink-0" />
+                    {n.label}
+                  </span>
                   <span className="mono-label shrink-0 text-ink-soft transition-colors group-hover:text-accent">
                     {KIND_LABEL[n.kind]} ↗
                   </span>
