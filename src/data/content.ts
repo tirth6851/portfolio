@@ -14,20 +14,6 @@ export const profile = {
   photo: 'me-pic.jpeg',
 }
 
-export interface Stat {
-  /** Numeric target the counter animates toward. */
-  value: number
-  /** Decimal places to render (for GPA). */
-  decimals?: number
-  suffix?: string
-  prefix?: string
-  label: string
-}
-
-/* Only the GPA is kept as a numeric stat (per CLAUDE.md). The Summer 2027
-   target is stated in the hero copy, not as a counter. */
-export const stats: Stat[] = [{ value: 3.52, decimals: 2, label: 'Cumulative GPA' }]
-
 export type DemoStatus = 'Live' | 'In progress' | 'Repo only'
 
 export interface Project {

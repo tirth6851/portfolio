@@ -12,7 +12,7 @@ Vite + React 19 + TypeScript + Tailwind v4 + Motion + three.js. Single source of
 Use free resources by default. Anything paid or of unknown price (Higgsfield generation, API credits, paid assets/fallbacks): ask first. Codex runs on the user's ChatGPT plan via `codex exec` (verified working); the Codex MCP tools are not loaded in-session.
 
 ## Content rules
-- Never invent employment, metrics, skills, GPA (3.52 per needUpdate.md/content.ts), or availability.
+- Never invent employment, metrics, skills, or availability. Do not show GPA anywhere on the site (owner decision, 2026-12-17).
 - Decided by the owner (2026-10-06): target term is Summer 2027; published email is `t.patel76@vikes.csohio.edu`; canonical deploy target is Vercel (`https://portfolio-green-delta-11.vercel.app/`, vite `base: '/'`). Don't change these without asking.
 - Do not adopt "AI/ML Engineer" titling; evidence supports backend / full-stack.
 

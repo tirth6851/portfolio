@@ -1,8 +1,7 @@
-import { profile, stats } from '@/data/content'
+import { profile } from '@/data/content'
 import { Reveal } from '@/components/Reveal'
 import { KineticHeadline, type HeadlineWord } from '@/components/KineticHeadline'
 import { TiltCard } from '@/components/TiltCard'
-import { CountUp } from '@/components/CountUp'
 
 const base = import.meta.env.BASE_URL
 
@@ -86,24 +85,6 @@ export function Hero() {
             </TiltCard>
           </figure>
         </Reveal>
-      </div>
-
-      <div className="wrap relative z-10 mt-16">
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.label} className="glass glow-border p-5">
-              <dt className="mono-label text-ink-soft">{s.label}</dt>
-              <dd className="mt-2 text-5xl font-bold leading-none md:text-6xl">
-                <span className="gradient-text">
-                  <CountUp value={s.value} decimals={s.decimals} prefix={s.prefix} suffix={s.suffix} />
-                </span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mono-label mt-4 text-[0.64rem] text-ink-soft">
-          Test count is declared test cases across the repositories, counted from source.
-        </p>
       </div>
     </section>
   )

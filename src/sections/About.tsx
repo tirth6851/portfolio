@@ -2,7 +2,7 @@ import { SectionHead } from '@/components/SectionHead'
 import { Reveal } from '@/components/Reveal'
 
 const facts = [
-  ['Education', 'B.S. Computer Science, minor in Mathematics. Cleveland State University, expected May 2028. GPA 3.52, Dean’s List.'],
+  ['Education', 'B.S. Computer Science, minor in Mathematics. Cleveland State University, expected May 2028.'],
   ['Teaching', 'STEM Peer Teacher for Precalculus I, supporting about 30 students per session.'],
   ['Leadership', 'Secretary, CSU Billiards Club.'],
   ['Based in', 'Cleveland, Ohio.'],
