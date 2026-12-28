@@ -1,35 +1,34 @@
-# Handoff (2026-11-10)
+# Handoff (2026-12-28)
 
-## Branch state
-- `main` is ahead of `origin/main` by 4 commits (nothing pushed or deployed by the agent; the owner pushes). The v2 dark site is already on `origin/main`; the old `v2` branch and tag `beta` (beige editorial) remain as rollback points.
-- Commits this session: `0872ce9` copy rewrite, `98bbd3e` overview section + removals, `f3fb88c` demo captures + capture script, `29e2de5` analyzer screenshot on the ComplexityLab card.
-- Commit rule: `scripts/commit-task.sh "<type>: <msg>" <files...>`, named files only. Never stage `.claude/`, `.agents/`, `ditto.site/`, `.playwright-mcp/`, `.mcp.json`, or `public/shots/watchnextai-*` until approved.
+## State
+- `main` and `origin/main` were level at `478f1f9` before this note. The owner pushes; Vercel deploys what is pushed. The agent does not push or deploy.
+- **Check `git status` before committing.** On 2026-12-28 a large set of local files was staged (skill folders, `.mcp.json`, `.codex/`, `ditto.site`, local notes, old resume copies). This repo is public, so those must not be committed.
+- Commit only named files (`git add -- <files>`, then `git commit -m`). `scripts/commit-task.sh` adds a Co-Authored-By line, which the current setting does not allow.
 
 ## Done this session
-1. **Fable spec -> Opus/Sonnet execution.** Reviewer feedback (7/10: counts oversold, plumbing before purpose, carousel hides breadth, too many glows, inflated copy, tiny labels) drove the plan.
-2. **Copy (`src/data/content.ts`, `explainers.ts`):** purpose-first, max 2 bullets per featured project, one `decision` + `decisionSource` each, no count badges. Stats reduced to GPA 3.52 only. Experience rewritten plain; "approximately 30 students" and "100+ members" are owner-confirmed, not in evidence docs (tagged in code).
-3. **AI Guardrail framing:** the local TF-IDF + logistic regression classifier is the core (fails closed per code comments; 0.30 input / 0.50 output thresholds). Groq llama-3.3-70b is only the downstream LLM being protected. It is NOT a neural network (DistilBERT was evaluated and rejected). Do not mention wildguardmix; do not publish F1/recall/FP numbers (README, HANDOFF and a docstring disagree; eval set is 38 hand-written cases); do not claim robust weapons coverage or CI; open "pipe bomb passes SAFE" report is unexplained.
-4. **Removed from the site (owner decision):** Blackbox Council (scrapped) and SponsorScout AI. Featured order is now: ComplexityLab, AI Guardrail, Java Auth (in progress), WatchNextAI. MarkItDown Web is the only compact row. "Also built" was folded into the new overview and `AlsoBuilt.tsx` deleted. (CLAUDE.md still lists the old top five; update it.)
-5. **New `src/sections/ProjectOverview.tsx`** ("Work at a glance", `id="projects"`, before the stage; stage is `id="stage"`). "See how it works" dispatches a `stage:select` event / `#stage=<graph id>` hash handled in `ProjectStage.tsx`; graph ids: `complexitylab`, `ai-guardrail`, `jwt-auth`, `watchnextai`. Thumbnails fall back to an "Illustrative" placeholder if the image is missing.
-6. **Real captures in `public/shots/`:** `complexitylab-analyzer.webp` (cropped to hide name/avatar, via the owner's signed-in Chrome), `complexitylab-desktop/mobile.webp`, `ai-guardrail-local.webp` (real `screen_input()` output, labeled "Recorded locally from the real pipeline"). `scripts/qa/capture-demos.mjs` recaptures public shots; `--login` mode exists (headed Chrome, `.playwright-profile/` is gitignored) but was not needed.
+- **MarkItDown Web** is a full card with its own screenshot. It spans the full row when the card count is odd.
+- **WatchNextAI** entry, diagram, explainers and screenshot now match its code (see `docs/new-repos-evidence.md` section 9): no AI/Groq, no anime.
+- **Java auth** is described as open source with merged pull requests from three outside contributors. The email-privacy claim now covers login only.
+- **STEM Peer Teacher** role ends December 2026 (owner-confirmed).
+- **Resume hidden.** When the new one is ready, add `public/resume.pdf` and set `profile.resume` to `'resume.pdf'` in `src/data/content.ts`. Old copies are in `resume-old/` (local only).
 
-## Open, in priority order
-1. **Restraint pass (not started).** Keep only the WebGL constellation glow. Cut: `CursorGlow` (remove from `App.tsx`), `.aurora`, `.gradient-text` on italics, `.text-glow`, shimmer, float/pulse, `TiltCard` tilt, `CountUp`. Soften: `.glow-border` -> 1px solid; buttons flat with no bloom; grain <= 50%; accent only for links/CTAs. Readability: body >= 16px, `.mono-label` >= 13px sentence case, no `text-[9-11px]`, text >= `--color-ink-soft`, interactive borders >= 3:1 (`--color-line-strong` ~0.32), visible 2px focus ring. About 96 hits across 21 files. Also fix stale `Hero.tsx` footnote (~L105, "Test count is declared test cases...") and the 4-column stats grid, which now holds one stat. Sonnet task; review the diff and take before/after screenshots.
-2. **WatchNextAI (owner is fixing in its own repo; two local folders exist: `Desktop\watchnextai` and `C:\Users\tirth\watchnextai`).** Live-site bugs found: (a) nav "Search" overlaps "Dark" toggle on desktop and mobile; (b) searching "dune" hangs on "Loading..." (search request never fires; unconfirmed whether automation-only). After the owner deploys, recapture with `node scripts/qa/capture-demos.mjs` (needs `PLAYWRIGHT_DIR`, see script header) or via Chrome, view the image, then commit `watchnextai-desktop/mobile.webp`. `content.ts` already points at `/shots/watchnextai-desktop.webp`; the card shows the placeholder until the file is committed.
-3. **AI Guardrail fix (owner is running it in its repo `C:\Users\tirth\Desktop\AI_Guardrail`).** Base64-encoded injection returned SAFE (P=0.16): injection heuristics run only on visible text, not decoded variants. Fix = run `injection_check` on each variant + regression tests. Then re-render the recording image with a base64 row. Until then, do not claim base64 injection detection.
-4. **Desktop layout of the overview is unverified** (agent's 1440px shot landed on the hero). Check at 1440x900 and 390x844 in final QA, plus keyboard tab order and the stage with 4 slides (WebGL scene not re-run with 4 slides; grep found nothing hardcoded to 5).
-5. **Scene tiering / reduced-motion poster (Codex-owned, `src/scene/**`).** Device tier is only `pointer: coarse || hardwareConcurrency <= 4` (`ProjectStage.tsx` ~L54); add `deviceMemory`, a low-tier static poster, and a poster (not a live canvas) under reduced motion. Existing handling already covers `webglcontextlost`, visibility and off-screen pause. Codex MCP fails to connect (`codex mcp-server` closes; likely Windows `.cmd` shim, try `"command":"cmd","args":["/c","codex","mcp-server"]` in `.mcp.json`); use `codex exec` meanwhile.
-6. **Final QA:** build, lint, tsc, `scripts/qa/mobile.mjs`, `sections.mjs`, `webgl-test.mjs`, Lighthouse mobile, contrast spot-check.
-7. **Optional later:** hosted screening-only AI Guardrail demo (free HF Space or Render; no Groq key needed; label as research prototype; the owner deploys). Better 3D node icons (see below). Update CLAUDE.md top-five list.
+## Open
+1. **New resume** from the owner.
+2. **ComplexityLab and AI Guardrail cards:** unchanged. The owner is still working on the ComplexityLab repo and has not started on AI Guardrail. Don't edit these cards unless asked.
+3. **Claim-audit proposals not applied:** `docs/claim-audit-2026-12-28.md` (local only, never commit it). Includes stale `README.md` and `docs/project-evidence.md`.
+4. **`CLAUDE.md`** still lists Blackbox Council in the top five; it was removed from the site.
 
-## Icons plan (not started, from earlier)
-Free sets only (Simple Icons CC0, Lucide ISC; 21st.dev is paid/prompt-gated, not used; Groq has no logo, use a generic LLM icon). Add optional `icon` id per node (`graphId:nodeId`), render to canvas texture, replace low-poly bodies in `src/scene/world.ts` with a glowing `RoundedBoxGeometry` tile (`toneMapped: false`); same icon in `ExplainerModal.tsx` and `ArchitectureDiagram.tsx`. Re-run `scripts/qa/webgl-test.mjs` (fps ~60) and `fixes.mjs`.
+## Carried over from 2026-11-10 (not rechecked)
+- Restraint pass on glows, motion and small text. `CursorGlow`, `.aurora` and `.gradient-text` are still in `src/`.
+- Scene tiering and a reduced-motion poster (`src/scene/**`, Codex-owned).
+- Final QA scripts in `scripts/qa/`, Lighthouse mobile, contrast check.
+- Better 3D node icons (free sets only).
+- Rotate the Ditto API key that was pasted in chat (not confirmed done).
 
-## Facts and rules to keep
-- Every number lives in `docs/project-evidence.md` / `docs/new-repos-evidence.md`; explainer facts in `explainers.ts` with a source each; concept visuals say "illustrative". Owner-stated facts not in the docs must be tagged `owner-confirmed`.
-- Owner decisions: Summer 2027; email t.patel76@vikes.csohio.edu; Vercel deploy; no "AI/ML Engineer" titling. Free resources only; ask before paying (Gemini Deep Research would cost ~$2-5; not used).
-- Multi-model plan the owner approved: Fable plans (use sparingly, token-efficient), Opus does judgment/copy, Sonnet does mechanical work, lead reviews every diff and commits. Local Qwen/free models: drafts only, never unreviewed facts.
-- Rotate the Ditto API key that was pasted in chat (still outstanding).
+## Checked and not checked
+- Checked: build and lint; projects overview at 1280 and 900 px; WatchNextAI stage and its seven panels with WebGL; no resume links on the page.
+- Not checked: overview at 390 px after the wide-card change, stage without WebGL after the WatchNextAI edit, keyboard tab order, a real phone, Safari, Firefox.
 
-## Not tested
-A real phone, Safari, Firefox, other GPUs. Testing so far was headless Chrome on Windows (Intel UHD).
+## Rules to keep
+- Every number lives in `docs/project-evidence.md` or `docs/new-repos-evidence.md`; each explainer fact in `src/data/explainers.ts` has a source; owner-stated facts are tagged `owner-confirmed`.
+- Owner decisions are in `CLAUDE.md` (target term, email, deploy target, no GPA, no "AI/ML Engineer" title). Free resources only; ask before paying.
