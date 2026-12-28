@@ -196,3 +196,8 @@ Source read, nothing executed locally.
 - The repo is public. The live page returned HTTP 200.
 - Live `/api/convert` returned HTTP 200 with Markdown for the repo's PDF, docx, xlsx, pptx, JSON, HTML and CSV samples (`test-files/`); `/api/convert-text` did the same for a short HTML string.
 - Screenshot `public/shots/markitdown-web-desktop.webp`: live page at 1280x720 with the first-visit consent dialog removed from the local DOM.
+
+## 8. auth-service-java open-source facts (2026-12-28, HEAD c4c2f95)
+
+- `LICENSE` is MIT.
+- Read-only `gh` PR history: three distinct outside people have merged pull requests (`tiwariankitk5` #38; `Contributerr27` #42, #43, #45, #46; `Ayman2004iu` #81). Bots and AI co-authors are excluded.

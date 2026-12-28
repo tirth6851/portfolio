@@ -88,8 +88,8 @@ export const projects: Project[] = [
     featured: true,
     status: 'In progress',
     demoStatus: 'In progress', // project-evidence §5 L139 (no demo URL)
-    // project-evidence §2 L56, L66
-    purpose: 'Sign up, log in, and stay signed in through a token-based REST API.',
+    // new-repos-evidence §8
+    purpose: 'Open-source sign-up and log-in API, with merged code from three outside contributors.',
     decision:
       'Wrong password and unknown email return the same 401, so the response text never reveals which emails exist. Timing equalization is not claimed.',
     decisionSource: 'project-evidence §2 L51, L68',
@@ -99,8 +99,8 @@ export const projects: Project[] = [
       'Sign up, log in, refresh a session, and log out through a stateless JWT API; reuse of an old refresh token is detected.',
       // project-evidence §2 L51, L68 (timing equalization NOT verified; do not claim timing-safe)
       'A wrong password and an unknown email return the same 401 "Invalid credentials", so the response does not reveal registered emails.',
-      // Verified via gh: issue #27 (opened 2026-11-11), PR #38 (opened 2026-11-12, merged 2026-11-14 by the owner after review)
-      'Received its first outside contribution: a production connection-pool fix (PR #38) for an issue I opened, merged in November 2026 after review.',
+      // new-repos-evidence §8
+      'Open source under the MIT License, with merged pull requests from three outside contributors.',
     ],
     links: [
       { label: 'View on GitHub', href: 'https://github.com/tirth6851/auth-service-java' },
