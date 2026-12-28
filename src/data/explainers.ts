@@ -321,7 +321,7 @@ export const explainers: Record<string, ExplainerSpec> = {
       { label: 'Unknown email or wrong password: the same 401 "Invalid credentials"' },
       { label: 'Success: issue an access token and a refresh token' },
     ],
-    facts: [{ label: 'Why one error', value: 'The response text does not reveal whether an email is registered' }],
+    facts: [{ label: 'Why one error', value: 'The login error does not say which of the two was wrong' }],
     caveat: 'This covers login only: signup rejects an already registered email, and login timing is not equalized.',
     sources: [E2],
   },
