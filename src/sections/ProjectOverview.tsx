@@ -75,11 +75,13 @@ function ExternalLink({ label, href }: { label: string; href: string }) {
   )
 }
 
-function FeaturedCard({ project }: { project: Project }) {
+function FeaturedCard({ project, wide }: { project: Project; wide: boolean }) {
   const graph = architectures.find((g) => g.project === project.title)
   return (
-    <li className="flex flex-col gap-5 rounded-xl border border-line-strong bg-panel p-5 sm:flex-row sm:p-6 md:flex-col xl:flex-row">
-      <div className="sm:w-2/5 sm:shrink-0 md:w-full xl:w-2/5">
+    <li
+      className={`flex flex-col gap-5 rounded-xl border border-line-strong bg-panel p-5 sm:flex-row sm:p-6 ${wide ? 'md:col-span-2' : 'md:flex-col xl:flex-row'}`}
+    >
+      <div className={`sm:w-2/5 sm:shrink-0 ${wide ? 'xl:w-1/4' : 'md:w-full xl:w-2/5'}`}>
         <Thumbnail project={project} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -145,8 +147,9 @@ export function ProjectOverview() {
           What each project does, one decision behind it, and where to try or read it.
         </p>
         <ul className="mt-8 grid gap-5 md:grid-cols-2">
-          {featured.map((p) => (
-            <FeaturedCard key={p.title} project={p} />
+          {featured.map((p, i) => (
+            // An odd last card spans both columns, so no row is left half empty.
+            <FeaturedCard key={p.title} project={p} wide={featured.length % 2 === 1 && i === featured.length - 1} />
           ))}
         </ul>
         {compact.length > 0 && (

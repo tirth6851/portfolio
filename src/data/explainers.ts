@@ -34,12 +34,12 @@ export type ExplainerSpec = Base &
     | { kind: 'curves'; classes: string[] }
   )
 
-const E1 = 'project-evidence §1 (WatchNextAI)'
 const E2 = 'project-evidence §2 (auth-service-java)'
 const E3 = 'project-evidence §3 (ComplexityLab)'
 const E8 = 'project-evidence §8 (re-verified in source)'
 const N2 = 'new-repos-evidence §2 (AI_Guardrail)'
 const N6 = 'new-repos-evidence §6 (source check, 2026-12-16)'
+const N9 = 'new-repos-evidence §9 (WatchNextAI recheck, 2026-12-28)'
 
 export const explainers: Record<string, ExplainerSpec> = {
   /* ---------------- ComplexityLab ---------------- */
@@ -192,9 +192,10 @@ export const explainers: Record<string, ExplainerSpec> = {
     ],
     facts: [
       { label: 'Transport', value: 'SMTP' },
+      { label: 'Opt-in emails', value: 'Recommendations and check-ins, sent by a daily cron' },
       { label: 'Not configured', value: 'Sending is skipped' },
     ],
-    sources: [N6],
+    sources: [N9],
   },
   'ai-guardrail:session': {
     kind: 'pipeline',
@@ -368,57 +369,52 @@ export const explainers: Record<string, ExplainerSpec> = {
   'watchnextai:client': {
     kind: 'generic',
     facts: [{ label: 'Front end', value: 'Jinja2 templates with vanilla JavaScript' }],
-    sources: [E1],
+    sources: [N9],
   },
   'watchnextai:auth': {
     kind: 'pipeline',
     steps: [
       { label: 'Google OAuth' },
       { label: 'Email and password' },
-      { label: 'One-time passcode (OTP)' },
-      { label: 'MFA: enroll, challenge, verify (TOTP)' },
+      { label: 'Optional emailed sign-in code' },
     ],
     facts: [{ label: 'Where', value: 'The browser talks to Supabase Auth directly' }],
-    sources: [E1, 'project-evidence §8 (re-verified in source)'],
+    sources: [N9],
   },
   'watchnextai:api': {
     kind: 'routes',
     routes: [
-      { path: '/api/chat', limit: '20 per hour' },
       { path: '/api/recommendations', limit: '60 per hour' },
       { path: '/api/autocomplete', limit: '60 per minute' },
       { path: '/api/search', limit: '30 per minute' },
       { path: 'comments (POST)', limit: '10 per 15 minutes' },
       { path: 'welcome and check-in email', limit: '5 per 15 minutes' },
-      { path: 'everything else', limit: '300 per hour (default)' },
+      { path: 'routes without their own limit', limit: '300 per hour (default)' },
     ],
     facts: [
-      { label: 'JSON routes', value: '27' },
-      { label: 'Server-rendered pages', value: '10' },
+      { label: 'Identity', value: 'User ID read from a Supabase-verified token' },
       { label: 'Body limit', value: '512 KB' },
     ],
-    sources: [E1],
+    sources: [N9],
   },
   'watchnextai:pools': {
     kind: 'pool',
     lanes: [
       { label: 'Stage A: genres of the top-rated seeds', workers: 4 },
       { label: 'Stage B: TMDB recommendations and similar titles per seed', workers: 4, note: 'starts after A finishes' },
-      { label: 'Search: TMDB movies, TMDB TV, Jikan anime', workers: 3, note: 'in parallel' },
+      { label: 'Search: TMDB movies and TMDB TV', workers: 2, note: 'in parallel' },
     ],
     facts: [{ label: 'Executor', value: 'ThreadPoolExecutor' }],
     caveat: 'Stages A and B run one after the other, not at the same time.',
-    sources: [E1],
+    sources: [N9],
   },
   'watchnextai:sources': {
     kind: 'generic',
     facts: [
       { label: 'TMDB', value: 'v3 API for movies and TV' },
-      { label: 'Jikan', value: 'v4 API for anime (MyAnimeList)' },
-      { label: 'Timeout', value: '10 seconds per request' },
-      { label: 'If Jikan fails', value: 'Search returns an empty anime list' },
+      { label: 'Timeouts', value: 'Set on TMDB requests' },
     ],
-    sources: [E1],
+    sources: [N9],
   },
   'watchnextai:recommender': {
     kind: 'weights',
@@ -430,31 +426,17 @@ export const explainers: Record<string, ExplainerSpec> = {
     ],
     facts: [
       { label: 'Seeds', value: 'Up to 8 from the last 50 watched titles' },
-      { label: 'Result', value: 'Top 24' },
-      { label: 'No history', value: 'Falls back to content-based recommendations' },
+      { label: 'Result', value: 'Up to 24 titles' },
+      { label: 'No history', value: 'No personal picks yet' },
     ],
-    sources: [E1],
+    sources: [N9],
   },
   'watchnextai:db': {
     kind: 'tables',
-    tables: [{ name: 'watchlist' }, { name: 'watched' }, { name: 'watching' }],
-    policy: '10 row-level security policies (3 + 3 + 4)',
-    facts: [
-      { label: 'Unique indexes', value: '3 composite, on (user_id, media_id, media_type)' },
-      { label: 'Role', value: 'Watched history seeds the recommender' },
-    ],
-    sources: [E1],
-  },
-  'watchnextai:llm': {
-    kind: 'neural',
-    model: 'llama-3.3-70b-versatile',
-    facts: [
-      { label: 'Model', value: 'llama-3.3-70b-versatile (Groq)' },
-      { label: 'Endpoint', value: '/api/chat, limited to 20 per hour' },
-      { label: 'Temperature', value: '0.7' },
-      { label: 'Max tokens', value: '500' },
-    ],
-    sources: [E1],
+    tables: [{ name: 'watchlist' }, { name: 'watched' }, { name: 'watching' }, { name: 'comments' }],
+    policy: 'Row-level security enabled on each of these tables',
+    facts: [{ label: 'Role', value: 'Watched history seeds the recommender' }],
+    sources: [N9],
   },
 }
 
@@ -483,7 +465,7 @@ export const projectChips: Record<string, { label: string; value: string }[]> = 
     { label: 'refresh reuse', value: 'detected' }, // E2 L59
   ],
   watchnextai: [
-    { label: 'search', value: 'movies, TV, anime' }, // E1 L15
-    { label: 'live', value: 'Vercel' }, // E1 §5 L136
+    { label: 'search', value: 'movies, TV' }, // N9
+    { label: 'live', value: 'Vercel' }, // N9
   ],
 }

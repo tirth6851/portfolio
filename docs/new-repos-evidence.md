@@ -202,3 +202,17 @@ Source read, nothing executed locally.
 - `LICENSE` is MIT.
 - Read-only `gh` PR history: three distinct outside people have merged pull requests (`tiwariankitk5` #38; `Contributerr27` #42, #43, #45, #46; `Ayman2004iu` #81). Bots and AI co-authors are excluded.
 - `AuthService.java` L40: signup returns 409 "Email already registered". L61-63: an unknown email returns before the BCrypt check, so login timing differs.
+
+## 9. WatchNextAI recheck (2026-12-28, HEAD cb85e64)
+
+Source read, nothing executed. Replaces the WatchNextAI statements in project-evidence §1.
+
+- No Groq, chat route or Jikan code. `backend/app.py` L607: "Anime was removed".
+- `/api/search` fetches TMDB movies and TV with `ThreadPoolExecutor(max_workers=2)`.
+- `current_user()` checks the bearer token with Supabase Auth; no route reads a user ID from the request.
+- `static/js/auth.js`: password sign-in, OAuth, and emailed codes (`sendEmailCode`), which are turned on per account.
+- `backend/recommender.py`: weights 0.40/0.25/0.25/0.10, up to 8 seeds from up to 50 watched items, default limit 24, two 4-worker pools, empty result with no history.
+- `supabase/schema.sql`: RLS enabled on watchlist, watched, watching and comments.
+- Rate limits in `backend/app.py`: recommendations 60/h, autocomplete 60/min, search 30/min, emails 5/15 min, comment POST 10/15 min, default 300/h. Body limit 512 KB.
+- `backend/digest.py` and `vercel.json`: welcome email once per account; opt-in recommendation and reminder emails from a daily cron; nothing is sent unless SMTP settings are present.
+- Owner-stated 2026-12-28: left the STEM Peer Teacher role in December 2026.

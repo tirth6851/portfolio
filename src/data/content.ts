@@ -113,16 +113,16 @@ export const projects: Project[] = [
     featured: true,
     demoStatus: 'Live', // project-evidence §5 L136
     screenshot: '/shots/watchnextai-desktop.webp',
-    // project-evidence §1 L15, L35, L36
-    purpose: 'Search movies, TV, and anime at once and get picks from your watch history.',
-    decision: 'A Jikan outage degrades to an empty anime list instead of failing the whole search.',
-    decisionSource: 'project-evidence §1 L36',
-    tags: ['Python', 'Flask', 'Supabase', 'PostgreSQL', 'Vercel', 'Groq', 'TMDB API', 'Jikan API'],
+    // new-repos-evidence §9
+    purpose: 'Search movies and TV and get picks from your watch history.',
+    decision: 'The user ID comes from a Supabase-verified access token, never from the request.',
+    decisionSource: 'new-repos-evidence §9',
+    tags: ['Python', 'Flask', 'Supabase', 'PostgreSQL', 'Vercel', 'TMDB API'],
     details: [
-      // project-evidence §1 L15, L16 (weights re-verified, kept in the explainer), L35
-      'One search covers TMDB movies, TMDB TV, and Jikan anime in parallel; recommendations are seeded from titles you have watched.',
-      // project-evidence §1 L36
-      'If Jikan fails, the anime results come back empty instead of breaking the whole search.',
+      // new-repos-evidence §9
+      'One search covers TMDB movies and TV in parallel; recommendations are seeded from titles you have watched.',
+      // new-repos-evidence §9
+      'Sign in with Google or a password, with optional emailed codes; list and comment tables use row-level security.',
     ],
     links: [
       { label: 'Live Demo', href: 'https://watchnextai-orpin.vercel.app/' },
@@ -164,13 +164,13 @@ export const experiences: Experience[] = [
   {
     role: 'STEM Peer Teacher — Precalculus I (MTH 167)',
     company: 'Cleveland State University',
-    date: 'August 2025 – Present',
+    date: 'August 2025 – December 2026', // owner-confirmed
     bullets: [
       // owner-confirmed, not in evidence docs
-      'Selected to support Precalculus I, working with approximately 30 students per session.',
-      'Notice where students get stuck and change the practice problems to match.',
-      'Break algebra, trigonometry, and function problems into clear, step-by-step methods.',
-      'Keep weekly notes on what each session covered and how students responded.',
+      'Supported Precalculus I, working with approximately 30 students per session.',
+      'Noticed where students got stuck and changed the practice problems to match.',
+      'Broke algebra, trigonometry, and function problems into clear, step-by-step methods.',
+      'Kept weekly notes on what each session covered and how students responded.',
     ],
   },
   {
@@ -245,7 +245,6 @@ export const skillCategories: SkillCategory[] = [
       { name: 'Groq API', tier: 'Familiar' },
       { name: 'Clerk', tier: 'Familiar' },
       { name: 'TMDB API', tier: 'Familiar' },
-      { name: 'Jikan API', tier: 'Familiar' },
     ],
   },
 ]

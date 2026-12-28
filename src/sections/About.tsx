@@ -3,7 +3,7 @@ import { Reveal } from '@/components/Reveal'
 
 const facts = [
   ['Education', 'B.S. Computer Science, minor in Mathematics. Cleveland State University, expected May 2028.'],
-  ['Teaching', 'STEM Peer Teacher for Precalculus I, supporting about 30 students per session.'],
+  ['Teaching', 'STEM Peer Teacher for Precalculus I, August 2025 to December 2026, about 30 students per session.'],
   ['Leadership', 'Secretary, CSU Billiards Club.'],
   ['Based in', 'Cleveland, Ohio.'],
 ]
@@ -23,7 +23,7 @@ export function About() {
                 Spring Boot, Supabase, and PostgreSQL.
               </p>
               <p>
-                As a STEM Peer Teacher I explain hard problems simply every day, a skill that transfers directly to
+                As a STEM Peer Teacher I explained hard problems simply, a skill that transfers directly to
                 writing clear, maintainable code. I'm looking for a Summer 2027 software engineering internship or
                 co-op where I can ship real things from day one.
               </p>
