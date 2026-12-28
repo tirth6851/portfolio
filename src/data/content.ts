@@ -10,7 +10,8 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/tirthm2093',
   linkedinLabel: 'linkedin.com/in/tirthm2093',
   location: 'Cleveland, Ohio, United States',
-  resume: 'resume.pdf',
+  // Hidden while a new one is being written: add public/resume.pdf, then set this to 'resume.pdf'.
+  resume: '',
   photo: 'me-pic.jpeg',
 }
 

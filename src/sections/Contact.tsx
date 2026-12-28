@@ -33,11 +33,13 @@ export function Contact() {
                 LinkedIn ↗<span className="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
-            <li>
-              <a href={`${base}${profile.resume}`} className={pill}>
-                Resume (PDF)
-              </a>
-            </li>
+            {profile.resume && (
+              <li>
+                <a href={`${base}${profile.resume}`} className={pill}>
+                  Resume (PDF)
+                </a>
+              </li>
+            )}
           </ul>
         </Reveal>
       </div>

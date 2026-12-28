@@ -52,12 +52,14 @@ export function Hero() {
               >
                 Explore the projects ↓
               </a>
-              <a
-                href={`${base}${profile.resume}`}
-                className="rounded-full border border-line-strong px-6 py-3.5 text-ink transition hover:border-accent hover:text-accent hover:shadow-[0_0_28px_rgba(77,224,160,0.25)]"
-              >
-                Resume (PDF)
-              </a>
+              {profile.resume && (
+                <a
+                  href={`${base}${profile.resume}`}
+                  className="rounded-full border border-line-strong px-6 py-3.5 text-ink transition hover:border-accent hover:text-accent hover:shadow-[0_0_28px_rgba(77,224,160,0.25)]"
+                >
+                  Resume (PDF)
+                </a>
+              )}
               <a href="#contact" className="text-ink-soft underline decoration-accent/50 underline-offset-8 transition hover:text-accent">
                 Contact →
               </a>
