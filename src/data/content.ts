@@ -18,7 +18,7 @@ export type DemoStatus = 'Live' | 'In progress' | 'Repo only'
 
 export interface Project {
   title: string
-  /** Top projects get a full case study and a scene in the Systems stage. */
+  /** Full card in the overview. A Systems stage scene also needs a graph in architectures.ts. */
   featured: boolean
   /** Compact rows only need title, purpose, links, status. */
   compact?: boolean
@@ -131,13 +131,21 @@ export const projects: Project[] = [
   },
   {
     title: 'MarkItDown Web',
-    featured: false,
-    compact: true,
+    featured: true,
     demoStatus: 'Live', // new-repos-evidence §3 L105
-    // new-repos-evidence §3 L99
-    purpose: 'Convert uploaded documents or pasted text and HTML into Markdown.',
+    screenshot: '/shots/markitdown-web-desktop.webp',
+    // new-repos-evidence §7 (each format converted on the live app)
+    purpose: 'Convert PDF, Word, Excel, PowerPoint, HTML, CSV, JSON, or pasted text to Markdown.',
+    decision:
+      'Images skip MarkItDown: the app returns their format, size, color mode and EXIF data instead.',
+    decisionSource: 'new-repos-evidence §7',
     tags: ['Python', 'Flask', 'MarkItDown', 'Pillow', 'Tailwind CSS', 'Vercel'],
-    details: ['Convert uploaded documents or pasted text and HTML into Markdown.'],
+    details: [
+      // new-repos-evidence §7
+      'Two Flask endpoints take file uploads and pasted text or HTML; Microsoft\'s MarkItDown library converts the documents.',
+      // new-repos-evidence §7
+      'A plain HTML and Tailwind page supports drag-and-drop, paste and Ctrl+Enter, with Copy and Save .md on each result.',
+    ],
     links: [
       { label: 'Live Demo', href: 'https://markitdown-web-rho.vercel.app/' },
       { label: 'View on GitHub', href: 'https://github.com/tirth6851/markitdown-web' },

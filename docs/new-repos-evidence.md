@@ -185,3 +185,14 @@ GitDiagram pages for four repos were used as leads only (they label themselves A
 - WatchNextAI @ 7d654be: `backend/app.py` defines `/api/send-welcome-email` and `/api/schedule-checkin-email` using `smtplib`; welcome sending is skipped when SMTP credentials are unset. No Jikan call was found in `static/js`, so GitDiagram's browser-to-Jikan edge was not adopted. Email delivery and check-in timing were not tested.
 - ComplexityLab @ 2087f52: `frontend/app/api/analyze/route.ts` matches the analyze path shown; saving is a separate user action (`components/analyzer/save-actions.tsx`). The repo also has `api/execute` (Judge0) and `api/chat` (tutor), which the stage does not show.
 
+
+## 7. MarkItDown Web recheck (2026-12-28, HEAD f451bc0)
+
+Source read, nothing executed locally.
+
+- app.py: two POST routes, `/api/convert` (multipart `file`) and `/api/convert-text` (JSON `content`), plus `GET /`.
+- app.py: files with an image extension go to `_image_to_markdown` (Pillow: format, dimensions, color mode, selected EXIF tags); everything else goes to `MarkItDown().convert`.
+- index.html: drag-and-drop and paste handlers, Ctrl/Cmd+Enter, Copy and Save .md buttons per result. Tailwind, marked and DOMPurify load from CDNs; no JavaScript framework.
+- The repo is public. The live page returned HTTP 200.
+- Live `/api/convert` returned HTTP 200 with Markdown for the repo's PDF, docx, xlsx, pptx, JSON, HTML and CSV samples (`test-files/`); `/api/convert-text` did the same for a short HTML string.
+- Screenshot `public/shots/markitdown-web-desktop.webp`: live page at 1280x720 with the first-visit consent dialog removed from the local DOM.

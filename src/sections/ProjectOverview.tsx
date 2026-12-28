@@ -94,8 +94,15 @@ function FeaturedCard({ project }: { project: Project }) {
             {project.decision}
           </p>
         )}
+        {!graph && (
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-base leading-relaxed text-ink-soft">
+            {project.details.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        )}
         <ul className="mt-4 flex flex-wrap gap-2" aria-label="Main technologies">
-          {project.tags.slice(0, 3).map((t) => (
+          {(graph ? project.tags.slice(0, 3) : project.tags).map((t) => (
             <li key={t} className="rounded-full border border-line-strong px-3 py-1 text-sm text-ink-soft">
               {t}
             </li>
