@@ -322,7 +322,7 @@ export const explainers: Record<string, ExplainerSpec> = {
       { label: 'Success: issue an access token and a refresh token' },
     ],
     facts: [{ label: 'Why one error', value: 'The response text does not reveal whether an email is registered' }],
-    caveat: 'Response timing for unknown emails was not verified, so this does not prove the service is free of enumeration leaks.',
+    caveat: 'This covers login only: signup rejects an already registered email, and login timing is not equalized.',
     sources: [E2],
   },
   'jwt-auth:jwt': {

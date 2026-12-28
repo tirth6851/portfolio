@@ -91,14 +91,14 @@ export const projects: Project[] = [
     // new-repos-evidence §8
     purpose: 'Open-source sign-up and log-in API, with merged code from three outside contributors.',
     decision:
-      'Wrong password and unknown email return the same 401, so the response text never reveals which emails exist. Timing equalization is not claimed.',
+      'Login returns the same error for a wrong password and an unknown email.',
     decisionSource: 'project-evidence §2 L51, L68',
     tags: ['Java 17', 'Spring Boot', 'Spring Security', 'JJWT', 'JUnit 5', 'Mockito', 'Testcontainers', 'Flyway'],
     details: [
       // project-evidence §2 L56, L59, L66
       'Sign up, log in, refresh a session, and log out through a stateless JWT API; reuse of an old refresh token is detected.',
-      // project-evidence §2 L51, L68 (timing equalization NOT verified; do not claim timing-safe)
-      'A wrong password and an unknown email return the same 401 "Invalid credentials", so the response does not reveal registered emails.',
+      // project-evidence §2 L51; new-repos-evidence §8 (signup reveals registered emails; login timing differs)
+      'Login returns the same 401 "Invalid credentials" for a wrong password and an unknown email.',
       // new-repos-evidence §8
       'Open source under the MIT License, with merged pull requests from three outside contributors.',
     ],

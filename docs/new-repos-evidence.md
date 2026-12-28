@@ -201,3 +201,4 @@ Source read, nothing executed locally.
 
 - `LICENSE` is MIT.
 - Read-only `gh` PR history: three distinct outside people have merged pull requests (`tiwariankitk5` #38; `Contributerr27` #42, #43, #45, #46; `Ayman2004iu` #81). Bots and AI co-authors are excluded.
+- `AuthService.java` L40: signup returns 409 "Email already registered". L61-63: an unknown email returns before the BCrypt check, so login timing differs.
